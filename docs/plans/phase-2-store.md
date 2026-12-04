@@ -14,7 +14,7 @@ Load the two raw JSON files from Phase 1 into a DuckDB database file (`data/ware
 - **Every column loads as text (VARCHAR).** CMS sent every value as a string (`"Tot_Dschrgs": "13"`, `"hospital_overall_rating": "4"`). Keeping them as text means the raw layer is a faithful copy; casting to numbers and handling values like `"Not Available"` happens in Phase 3, in SQL, where you can read it. It also keeps leading zeros in codes like `DRG_Cd = "023"` and ZIP codes.
 - **DuckDB reads the JSON itself** with its built-in `read_json` function, so there's no row-by-row Python loop and no pandas. The load is one SQL statement per table:
   `CREATE OR REPLACE TABLE raw.<table> AS SELECT * FROM read_json('<file>', ...)`
-  (The exact options that force all-text columns get confirmed against the DuckDB docs during the build and noted here.)
+  **Confirmed in the [DuckDB 2.0 JSON docs](https://duckdb.org/docs/2.0/data/json/loading_json.html):** `read_json` has no "read everything as text" option (unlike `read_csv`'s `all_varchar`), and by default it guesses types (for example, ISO date-time strings become `TIMESTAMPTZ`). So `load.py` passes `columns = {'field': 'VARCHAR', ...}`, built from the field names in the file, plus `format = 'array'` because each file is one JSON list of records.
 - **`CREATE OR REPLACE` makes the load safe to rerun.** Running it twice gives the same tables, not doubled rows.
 - **Column names stay as CMS named them** (`Rndrng_Prvdr_CCN`, `facility_id`). Renaming to readable names is Phase 3's staging layer.
 - **The script checks itself.** After loading, it counts rows in each table and compares them with the number of records in the JSON file. If they differ, it stops with an error.
