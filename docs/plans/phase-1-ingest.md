@@ -78,3 +78,9 @@ python pipeline\ingest.py
 | **requirements.txt** | The shopping list that lets anyone restock that cart exactly the same way. |
 | **CCN** | The hospital's Medicare ID number, like an MRN for a facility. It stays the same when the name changes. |
 | **Raw layer** | Keeping the original lab sample: whatever you do later, you can always go back to it. |
+
+## Status (2026-12-04)
+- **Done:** `pipeline/ingest.py` saves 121 NC hospitals and 4,459 NC inpatient rows (2024) to `data/raw/`; checks passed (all rows NC, `data/` not tracked by git). Interview guide started with Phase 1.
+- **In progress:** PR for branch `phase-1-ingest`, waiting for David to merge.
+- **Next step:** Phase 2 (Store), loading both JSON files into DuckDB `raw` tables. New session, starting with the Phase 2 plan.
+- **Open questions:** Phase 3 must handle CCN 340073 (Duke Health Raleigh Hospital), which has inpatient rows but no hospital-list entry. Optionally switch inpatient back to the API once CMS fixes it; not needed.
