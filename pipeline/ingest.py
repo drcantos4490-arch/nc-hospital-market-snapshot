@@ -1,11 +1,13 @@
 """Phase 1: Ingest.
 
-Downloads North Carolina rows from two public CMS APIs and saves them,
+Downloads North Carolina rows from two public CMS sources and saves them,
 untouched, as JSON files in data/raw/. Run from the repo folder:
 
     python pipeline\\ingest.py
 """
 
+import csv
+import io
 import json
 from pathlib import Path
 
@@ -20,60 +22,62 @@ HOSPITAL_URL = "https://data.cms.gov/provider-data/api/1/datastore/query/xubh-q3
 
 # Medicare Inpatient Hospitals - by Provider and Service, data year 2024:
 # one row per hospital x DRG, with discharges and payments.
-# Each data year has its own dataset ID in the CMS catalog (data.cms.gov/data.json).
-INPATIENT_DATASET_ID = "690ddc6c-2767-4618-b277-420ffb2bf27c"
-INPATIENT_URL = f"https://data.cms.gov/data-api/v1/dataset/{INPATIENT_DATASET_ID}/data"
+# We download the published CSV (all states) instead of using the data API,
+# because the data API was returning "503 Backend fetch failed" (a CMS outage).
+# The CSV has the same columns. Each data year has its own file, listed in the
+# CMS catalog at data.cms.gov/data.json.
+INPATIENT_CSV_URL = (
+    "https://data.cms.gov/sites/default/files/2026-04/"
+    "828defb5-c9e6-4442-8c1b-f27bc0799daf/MUP_INP_RY26_P03_V10_DY24_PrvSvc.CSV"
+)
 
 STATE = "NC"
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 120
 
 
-def fetch_all_pages(url, params, size_param, page_size, rows_key=None):
-    """Ask the API for one page at a time until a page comes back less than full.
-
-    url        -- the API address
-    params     -- the filter, e.g. {"filter[...]": "NC"}
-    size_param -- what this API calls the page size ("limit" or "size")
-    page_size  -- how many rows to ask for per page
-    rows_key   -- if the API wraps the rows in an object, the key that holds them
-    """
+def fetch_all_pages(url, params, page_size):
+    """Ask the API for one page at a time until a page comes back less than full."""
     all_rows = []
     offset = 0
-    pages = 0
 
     while True:
-        page_params = {**params, size_param: page_size, "offset": offset}
+        page_params = {**params, "limit": page_size, "offset": offset}
         response = requests.get(url, params=page_params, timeout=TIMEOUT_SECONDS)
         response.raise_for_status()  # stop with a clear error on a failed call
 
-        body = response.json()
-        rows = body[rows_key] if rows_key else body
+        rows = response.json()["results"]  # the rows sit under "results"
         all_rows.extend(rows)
-        pages += 1
+        print(f"  page at offset {offset}: {len(rows)} rows")
 
         if len(rows) < page_size:  # a partly full page means it was the last one
             break
         offset += page_size
 
-    return all_rows, pages
+    return all_rows
 
 
 def fetch_hospitals():
-    """All NC hospitals from Hospital General Information."""
+    """All NC hospitals from Hospital General Information (API, paged)."""
     params = {
         "conditions[0][property]": "state",
         "conditions[0][value]": STATE,
         "conditions[0][operator]": "=",
     }
-    # This API returns {"results": [...], "count": ...}; the rows are under "results".
-    return fetch_all_pages(HOSPITAL_URL, params, "limit", 500, rows_key="results")
+    return fetch_all_pages(HOSPITAL_URL, params, page_size=500)
 
 
 def fetch_inpatient():
-    """All NC hospital x DRG rows from Medicare Inpatient by Provider and Service."""
-    params = {"filter[Rndrng_Prvdr_State_Abrvtn]": STATE}
-    # This API returns a plain list of rows, at most 5,000 per page.
-    return fetch_all_pages(INPATIENT_URL, params, "size", 5000)
+    """All NC hospital x DRG rows from the Medicare Inpatient CSV (one download)."""
+    response = requests.get(INPATIENT_CSV_URL, timeout=TIMEOUT_SECONDS)
+    response.raise_for_status()
+
+    # Read the CSV text row by row; each row becomes a dict keyed by column name,
+    # the same shape the API returns. All values stay as text, like the API's.
+    text = response.content.decode("utf-8")
+    all_rows = list(csv.DictReader(io.StringIO(text)))
+    print(f"  downloaded {len(all_rows):,} rows (all states)")
+
+    return [row for row in all_rows if row["Rndrng_Prvdr_State_Abrvtn"] == STATE]
 
 
 def save_json(rows, filename):
@@ -91,9 +95,9 @@ def main():
     ]
     for label, fetch, filename in sources:
         print(f"Fetching {label} ...")
-        rows, pages = fetch()
+        rows = fetch()
         path = save_json(rows, filename)
-        print(f"  {len(rows):,} rows in {pages} page(s) -> {path}")
+        print(f"  saved {len(rows):,} NC rows -> {path}")
 
 
 if __name__ == "__main__":
