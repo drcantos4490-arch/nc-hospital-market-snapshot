@@ -91,4 +91,10 @@ Heads-up: only one program can write to a DuckDB file at a time. Type `.quit` be
 | **File lock** | A patient chart checked out to one clinician: others can't write in it until it's returned. |
 
 ## Open question
-- Installing the DuckDB CLI with `winget` is my recommendation for your first query. If you'd rather not install another tool, the fallback is a two-line Python command using the `duckdb` package we're already installing. Your call when you approve the plan.
+- ~~DuckDB CLI or Python for the first query?~~ Decided: DuckDB CLI (installed with `winget`).
+
+## Status (2026-12-04)
+- **Done:** `pipeline/load.py` loads 121 hospitals and 4,459 inpatient rows into `raw` tables in `data/warehouse.duckdb`, all columns VARCHAR; a rerun gives the same counts. David ran the load and his first queries in the DuckDB CLI, and the counts match Phase 1. Interview guide updated with Phase 2.
+- **In progress:** PR for branch `phase-2-store`, waiting for David to merge.
+- **Next step:** Phase 3 (Transform): staging SQL (rename columns, cast types, handle "Not Available"), marts (`dim_hospital`, `fact_inpatient_drg`), checks, Parquet export, `run_pipeline.py`. David builds `seeds/unc_health_hospitals.csv`. New session, starting with the Phase 3 plan.
+- **Open questions:** Phase 3 still needs to handle CCN 340073 (Duke Health Raleigh Hospital, inpatient rows but no hospital-list entry) with a LEFT JOIN.
