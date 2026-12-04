@@ -1,8 +1,9 @@
 """Phase 2: Store.
 
-Loads the raw JSON files from Phase 1 into DuckDB tables in the `raw` schema
-of data/warehouse.duckdb. Every column is loaded as text (VARCHAR), exactly as
-CMS sent it; cleaning and type casting happen in Phase 3. Run from the repo folder:
+Loads the raw JSON files from Phase 1, plus the hand-made seed CSVs in seeds/,
+into DuckDB tables in the `raw` schema of data/warehouse.duckdb. Every column
+is loaded as text (VARCHAR), exactly as it arrived; cleaning and type casting
+happen in the SQL files in sql/ (Phase 3). Run from the repo folder:
 
     python pipeline\\load.py
 """
@@ -20,6 +21,13 @@ DB_PATH = DATA_DIR / "warehouse.duckdb"
 TABLES = {
     "hospital_general_info.json": "hospital_general_info",
     "inpatient_provider_drg_2024.json": "inpatient_provider_drg_2024",
+}
+
+# Hand-made seed CSVs (seeds/) -> (table in `raw`, column names in the file)
+SEEDS_DIR = Path(__file__).resolve().parent.parent / "seeds"
+SEEDS = {
+    "unc_health_hospitals.csv": ("unc_health_hospitals", ["ccn", "hospital_name", "relationship"]),
+    "county_region.csv": ("county_region", ["county", "region"]),
 }
 
 
@@ -56,6 +64,23 @@ def load_table(con, filename, table):
         raise RuntimeError(f"Row count mismatch for raw.{table}")
 
 
+def load_seed(con, filename, table, columns):
+    """Replace raw.<table> with the hand-made CSV seeds/<filename>, every column as text.
+
+    We list the columns ourselves (instead of letting DuckDB guess) so the load
+    still works while a seed has only its header row, and so codes stay text.
+    """
+    path = SEEDS_DIR / filename
+    column_types = "{" + ", ".join(f"'{name}': 'VARCHAR'" for name in columns) + "}"
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.{table} AS
+        SELECT *
+        FROM read_csv('{path.as_posix()}', header = true, delim = ',', columns = {column_types})
+    """)
+    table_rows = con.execute(f"SELECT COUNT(*) FROM raw.{table}").fetchone()[0]
+    print(f"  raw.{table}: {table_rows:,} rows from seeds/{filename}")
+
+
 def main():
     print(f"Loading into {DB_PATH} ...")
     con = duckdb.connect(str(DB_PATH))  # creates the file if it doesn't exist
@@ -63,6 +88,8 @@ def main():
         con.execute("CREATE SCHEMA IF NOT EXISTS raw")
         for filename, table in TABLES.items():
             load_table(con, filename, table)
+        for filename, (table, columns) in SEEDS.items():
+            load_seed(con, filename, table, columns)
     finally:
         con.close()
     print("Done.")
