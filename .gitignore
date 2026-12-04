@@ -1,0 +1,20 @@
+# --- Project: NC Hospital Market Snapshot ---
+# Private context (resume, cover letter, job posting). Never commit.
+private/
+
+# Data is rebuilt by the pipeline
+data/
+*.duckdb
+*.duckdb.wal
+
+# Power BI per-user files inside the .pbip project
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Claude Code per-user settings
+.claude/settings.local.json
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
