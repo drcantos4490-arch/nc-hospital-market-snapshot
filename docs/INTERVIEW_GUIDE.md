@@ -6,7 +6,7 @@ _To write in Phase 5: what I built, why, and what it shows._
 ## Architecture
 Ingest → Store → Transform → Serve
 - **Ingest:** Python pulls NC hospital info (CMS API) and Medicare inpatient volume by DRG (CMS CSV) into raw JSON.
-- **Store:** _Phase 2_
+- **Store:** Python loads both raw JSON files into a single-file DuckDB database (`raw` schema), every column kept as text.
 - **Transform:** _Phase 3_
 - **Serve:** _Phase 4_
 
@@ -42,6 +42,23 @@ Ingest → Store → Transform → Serve
 **DRAFT:** The inpatient API started returning 503s. We first guessed the page size was too big, but a smaller page failed the same way, and the error body said "Backend fetch failed", which pointed to an outage on CMS's side. CMS publishes the same dataset as a CSV, so we switched to that and checked that it had the same row counts as the API: 145,879 nationally and 4,459 for NC. The raw JSON came out with the same shape, so nothing downstream had to change.
 
 ### Phase 2: Store
+**Built**
+- `pipeline/load.py`: loads both raw JSON files into `data/warehouse.duckdb` as `raw.hospital_general_info` (121 rows) and `raw.inpatient_provider_drg_2024` (4,459 rows), then checks each table's row count against the file.
+
+**Decisions**
+- DuckDB: a real SQL warehouse in one file, with no server to set up. In production the same layers would live in Fabric, Snowflake or SQL Server.
+- Every column loaded as text (VARCHAR): the raw layer is an exact copy, codes like DRG `023` keep their leading zero, and type casting happens in readable Phase 3 SQL.
+- Listed the columns explicitly: DuckDB's `read_json` guesses types by default and has no "all text" switch (checked in the DuckDB 2.0 docs).
+- `CREATE OR REPLACE TABLE`: safe to rerun; a second run gives the same counts, never doubled rows.
+- The script fails loudly if a table's row count doesn't match its file.
+
+**Me vs. the agent**
+- Me: approved the plan, chose the DuckDB CLI, installed it, ran the load and my first `SELECT COUNT(*)` and `DESCRIBE` queries, and confirmed the counts matched Phase 1.
+- Agent: wrote the plan and `load.py`, checked the DuckDB docs, tested the load (including a rerun) on a throwaway database.
+
+**Likely question:** "Why load everything as text instead of the right types?"
+**DRAFT:** CMS sends every value as a string, and some of them aren't clean numbers, like "Not Available" for a star rating. If I cast types while loading, one bad value could fail the load or quietly become null, and I'd lose the original. Keeping the raw layer as text means it's an exact copy of what CMS sent, and all the casting and cleaning happens in the Phase 3 SQL, where anyone can read and test it.
+
 ### Phase 3: Transform
 ### Phase 4: Serve
 
@@ -82,6 +99,13 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | **Raw layer** | Keeping the original lab sample: whatever you do later, you can always go back to it. |
 | **HTTP status codes (503, 429)** | A phone call's outcome: 503 = "the office is closed right now", 429 = "you've called too many times, try later". |
 | **Rate limit** | A pharmacy's "one refill per visit" rule: the server caps how often one caller can ask. |
+| **Schema** | A folder inside the database. `raw` holds the untouched deliveries; `staging` and `marts` (Phase 3) hold the prepped versions. |
+| **VARCHAR** | A text column. Like formatting an Excel column as Text so `023` doesn't turn into `23`. |
+| **Idempotent (safe to rerun)** | Restocking a supply cart to its par level: do it twice and you still have the right count, not double. |
+| **`read_json`** | DuckDB's built-in reader: you point it at a file and query it like a table. |
+| **Database connection** | Picking up the phone to the database: open the line, send SQL, hang up. |
+| **File lock** | A patient chart checked out to one clinician: others can't write in it until it's returned. |
+| **CLI (command-line tool)** | Ordering by typing at the counter instead of using a menu screen: you type commands, it answers in text. |
 
 ## Likely questions
 - Walk me through a SQL transform.
