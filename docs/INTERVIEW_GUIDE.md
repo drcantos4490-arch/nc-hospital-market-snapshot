@@ -7,7 +7,7 @@ _To write in Phase 5: what I built, why, and what it shows._
 Ingest → Store → Transform → Serve
 - **Ingest:** Python pulls NC hospital info (CMS API) and Medicare inpatient volume by DRG (CMS CSV) into raw JSON.
 - **Store:** Python loads both raw JSON files into a single-file DuckDB database (`raw` schema), every column kept as text.
-- **Transform:** _Phase 3_
+- **Transform:** SQL files clean the raw text (`staging`), build a star schema (`marts`), run 7 data quality checks, then export the marts as Parquet files for Power BI. One command (`run_pipeline.py`) runs everything.
 - **Serve:** _Phase 4_
 
 ## How I worked
@@ -60,6 +60,26 @@ Ingest → Store → Transform → Serve
 **DRAFT:** CMS sends every value as a string, and some of them aren't clean numbers, like "Not Available" for a star rating. If I cast types while loading, one bad value could fail the load or quietly become null, and I'd lose the original. Keeping the raw layer as text means it's an exact copy of what CMS sent, and all the casting and cleaning happens in the Phase 3 SQL, where anyone can read and test it.
 
 ### Phase 3: Transform
+**Built**
+- SQL in three layers: `staging` views (rename columns, convert text to numbers), `marts` tables (`dim_hospital` 122 rows, `dim_drg` 354, `fact_inpatient_drg` 4,459), and 7 checks in `sql/checks/`. `run_sql.py` runs them in order and exports the marts to `data/marts/*.parquet`; `run_pipeline.py` runs ingest → load → transform in one command.
+- Two hand-built seeds: `unc_health_hospitals.csv` (16 CCNs, Owned/Managed, year joined) and `county_region.csv` (Charlotte metro / Triangle). Result: UNC Health has **15.6%** of NC Medicare inpatient discharges (23,256 of 149,256); 4 UNC Health hospitals in the Triangle, none in the Charlotte metro.
+
+**Decisions**
+- Star schema with a third table, `dim_drg`: gives Power BI a clean DRG slicer and keeps descriptions out of the fact table.
+- Duke Health Raleigh (in the inpatient data but not the CMS hospital list) gets its own `dim_hospital` row, so it doesn't show as "(Blank)" in Power BI.
+- "Not Available" star ratings become NULL, not 0, so they don't drag averages down; any other unexpected text makes the pipeline fail loudly.
+- Store total Medicare payment in the fact, because you can't average averages; Power BI will compute a weighted average (total ÷ discharges).
+- Checks are SQL queries that return the bad rows; zero rows = pass. If any check fails, no Parquet files are written.
+- UNC Health = every hospital on UNC Health's website; Owned vs. Managed taken from UNC Health's audited annual report (in its financial statements vs. a management services agreement). The website's ~20 hospitals are 16 CCNs, because several campuses bill under one CCN.
+- Regions use the federal metro area (MSA) definitions published by the NC Department of Commerce, not the wider combined areas.
+
+**Me vs. the agent**
+- Me: approved the plan and made the definition calls (managed hospitals count, add a region column, add `dim_drg`, Owned/Managed instead of a third "Affiliated" category, MSA instead of CSA). Researched UNC Health membership myself (UNC Health websites, news articles, Wikipedia, the 2022 annual report) and brought the sources. Typed both seed files and ran the pipeline until every check passed.
+- Agent: wrote all the SQL and Python, tested that each check really fails on bad data, matched hospital names to CCNs, pulled the Owned/Managed details and dates out of the annual report, and suggested the MSA definition.
+
+**Likely question:** "How did you decide which hospitals count as UNC Health?"
+**DRAFT:** The CMS data has no health-system column, so I built that list by hand as a seed file. I started from UNC Health's own website, then used its audited annual report to label each hospital: Owned means UNC Health includes it in its financial statements; Managed means it's a separate organization that UNC Health runs under a management services agreement. News articles and Wikipedia used "affiliate" loosely, so I went with the audited report. A check in the pipeline confirms every CCN I typed exists in the CMS data, which catches typos.
+
 ### Phase 4: Serve
 
 ## Report design choices
@@ -70,6 +90,50 @@ Lakehouse instead of DuckDB, notebooks or pipelines for ingest, Direct Lake inst
 
 ## What I learned
 Git (local vs. remote, branches, PRs), source control, VS Code, working with an agent
+
+## Concepts explained (for a SQL and Excel background)
+
+**Seed**
+- What: a small table I type by hand and save as a CSV in `seeds/`, for facts that no dataset gives me. Here: which hospitals are UNC Health, and which counties make up each region.
+- Excel version: a mapping tab you keep next to your data so you can VLOOKUP into it.
+- SQL version: a small reference table you `LEFT JOIN` to. In `01_dim_hospital.sql`, a hospital that matches a row in the UNC seed gets `is_unc_health = true`.
+- Why a file and not just typed into the SQL: Git tracks every change, the definition is visible in one place, and a check catches typos.
+- How I'd say it: "The data had no health-system column, so I maintained that mapping as a seed file and joined it in."
+
+**CSV**
+- What: a plain-text table, one row per line, columns separated by commas.
+- Excel version: what Excel saves when you pick "CSV" instead of `.xlsx`: values only, no formatting or formulas.
+- Watch out: editing in Excel can change the file when it saves (for example, reformatting numbers), so I edit seeds in VS Code.
+
+**Parquet**
+- What: a file format for tables, like CSV but stored column by column and compressed. It also saves each column's type (number, text, date).
+- Excel version: imagine saving a workbook where each column is stored separately and squeezed, so a tool can read just the 2 columns it needs instead of every row.
+- Why we use it: it's the hand-off point from the pipeline to Power BI. Power BI's Parquet connector imports it directly, the files are small, and the types survive (a CSV would make Power BI guess again whether `023` is a number).
+- How it's made: one DuckDB command per table, `COPY marts.dim_hospital TO 'data/marts/dim_hospital.parquet' (FORMAT parquet)`.
+- How I'd say it: "The warehouse exports each mart as Parquet, a compressed column-based format that keeps data types, and Power BI imports those files."
+
+**Staging and marts (the layers)**
+- `raw`: an exact copy of what CMS sent, all text.
+- `staging`: one cleaned version of each source: readable column names, real types, "Not Available" turned into NULL. No joins yet.
+- `marts`: the tables the report uses, built by joining staging tables into a star schema.
+- Why split them: if something is wrong, you can tell which step caused it, and each SQL file does one job.
+
+**View vs. table**
+- A view is a saved `SELECT` that runs every time you query it; a table stores the result.
+- Staging is views (always current, nothing to refresh); marts are tables (we check and export them).
+
+**Star schema and grain**
+- Fact table = one row per event with the numbers (`fact_inpatient_drg`: discharges and payments). Dimensions = the descriptions you filter by (`dim_hospital`, `dim_drg`).
+- Grain = what one row means. Fact grain: one hospital × one DRG for 2024. Stating it prevents double counting.
+
+**Data quality checks**
+- Each check is a SQL query that returns the rows that break a rule; zero rows = pass.
+- Examples: no duplicate keys, totals match the raw data (149,256 discharges), every fact row has a matching hospital and DRG, every seed CCN really exists.
+- I tested them by feeding in bad seed rows on purpose and confirming each one failed and named the row.
+
+**Weighted average**
+- CMS gives an *average* payment per hospital × DRG. Averaging those averages would count a DRG with 11 patients the same as one with 900.
+- So the fact stores total payment (average × discharges), and the report divides total payment by total discharges.
 
 ## Glossary
 | Term | Analogy |
@@ -106,6 +170,19 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | **Database connection** | Picking up the phone to the database: open the line, send SQL, hang up. |
 | **File lock** | A patient chart checked out to one clinician: others can't write in it until it's returned. |
 | **CLI (command-line tool)** | Ordering by typing at the counter instead of using a menu screen: you type commands, it answers in text. |
+| **Seed** | A small reference list you maintain by hand, like a unit's phone list taped by the nurses' station. |
+| **CSV** | A table written as plain text: one line per row, commas between columns. |
+| **Staging layer** | The prep station in a kitchen: wash, peel, label. Nothing is combined yet. |
+| **Mart** | The plated dish: built from prepped ingredients, ready to serve to the report. |
+| **View vs. table** | A view is a recipe cooked fresh each time; a table is the meal already cooked and in the fridge. |
+| **Grain** | What one row means: "one hospital × one DRG", like one line on an itemized bill. |
+| **Data quality check** | A pre-op checklist: a short list of things that must be true before you proceed. |
+| **Orphan record** | A lab result with no matching patient chart. |
+| **Weighted average** | A hospital's average length of stay counts each patient, not each unit's average equally. |
+| **Cell suppression** | CMS blanks out counts under 11 so no small group of patients can be identified. |
+| **Owned vs. managed hospital** | Owning the building vs. being hired to run it: a managed hospital keeps its own board and owner but UNC Health runs day-to-day operations under a management services agreement. |
+| **MSA (metro area)** | The federal government's official "city plus its commuter counties", like a hospital's primary service area drawn by the Census. |
+| **Critical access hospital** | A small rural hospital (25 beds or fewer) paid differently by Medicare, so it doesn't appear in this inpatient dataset. |
 
 ## Likely questions
 - Walk me through a SQL transform.
