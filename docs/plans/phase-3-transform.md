@@ -151,3 +151,14 @@ Add `seeds/county_region.csv` (county → Charlotte metro / Triangle; everything
 3. **`dim_drg`:** yes, add it.
 
 Plan approved.
+
+## Status (2026-12-06)
+- **Done:** staging views, marts (`dim_hospital` 122, `dim_drg` 354, `fact_inpatient_drg` 4,459), 7 checks, Parquet export, `run_pipeline.py --skip-ingest`. David researched UNC Health membership and filled both seeds (16 UNC Health CCNs: 5 Owned, 11 Managed; 14 counties in Charlotte metro / Triangle). All 7 checks pass. UNC Health = 15.6% of NC Medicare inpatient discharges. Interview guide updated with Phase 3, a "Concepts explained" section and new glossary terms.
+- **In progress:** PR for branch `phase-3-transform`, waiting for David to merge.
+- **Next step:** Phase 4 (Serve): load the three Parquet files into Power BI Desktop (Import), build relationships and the starting measures with the powerbi-authoring skill + Power BI MCP, save as `.pbip`. David designs the report pages. New session, starting with the Phase 4 plan.
+- **Open questions / notes for Phase 4:**
+  - Duke Health Raleigh (CCN 340073) has region "Unknown" (no county in the CMS hospital list; it's in Wake County). Fix with a one-line exception or footnote it.
+  - Hospital names keep CMS capitalization ("Unc Hospitals", "Wakemed").
+  - Critical access and psychiatric hospitals (e.g. UNC Health Chatham, Cannon) have no rows in the Medicare inpatient file, so they show zero discharges. Footnote in the report.
+  - Inpatient data is 2024; star ratings and UNC Health membership are current (2026). Footnote.
+  - Franklin County (Raleigh-Cary MSA) is left out of the region seed because no hospital in the data is there; check 07 would flag it.
