@@ -22,10 +22,15 @@ MART_TABLES = ["dim_hospital", "dim_drg", "fact_inpatient_drg"]
 
 
 def run_folder(con, folder):
-    """Run every .sql file in sql/<folder>/, in name order."""
+    """Run every .sql file in sql/<folder>/, in name order.
+
+    The file name is printed before it runs, so if it fails, the last line names it.
+    Staging views only run when a mart reads them, so a bad value in a seed or raw
+    table shows up as an error while running a marts/ file.
+    """
     for path in sorted((SQL_DIR / folder).glob("*.sql")):
+        print(f"  running {folder}/{path.name}")
         con.execute(path.read_text(encoding="utf-8"))
-        print(f"  ran {folder}/{path.name}")
 
 
 def run_checks(con):
