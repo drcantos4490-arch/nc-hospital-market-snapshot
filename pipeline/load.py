@@ -26,7 +26,7 @@ TABLES = {
 # Hand-made seed CSVs (seeds/) -> (table in `raw`, column names in the file)
 SEEDS_DIR = Path(__file__).resolve().parent.parent / "seeds"
 SEEDS = {
-    "unc_health_hospitals.csv": ("unc_health_hospitals", ["ccn", "hospital_name", "relationship"]),
+    "unc_health_hospitals.csv": ("unc_health_hospitals", ["ccn", "hospital_name", "relationship", "joined_year"]),
     "county_region.csv": ("county_region", ["county", "region"]),
 }
 

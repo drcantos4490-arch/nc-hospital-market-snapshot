@@ -1,6 +1,7 @@
 -- Check: values are in their allowed ranges.
 -- Star ratings 1-5 (or NULL), discharges at least 11 (CMS hides smaller counts),
--- no negative payments, and UNC relationship is Owned / Managed / Affiliated. Zero rows = pass.
+-- no negative payments, UNC relationship is Owned or Managed, and joined_year is 1998
+-- (when UNC Health was created) through this year. Zero rows = pass.
 WITH bad_ratings AS (
     SELECT 'star_rating not 1-5' AS problem, ccn AS key, CAST(star_rating AS VARCHAR) AS value
     FROM marts.dim_hospital
@@ -20,9 +21,15 @@ bad_payments AS (
 ),
 
 bad_relationships AS (
-    SELECT 'unc_relationship not Owned/Managed/Affiliated', ccn, COALESCE(relationship, '(blank)')
+    SELECT 'unc_relationship not Owned/Managed', ccn, COALESCE(relationship, '(blank)')
     FROM staging.stg_unc_health_hospitals
-    WHERE relationship IS NULL OR relationship NOT IN ('Owned', 'Managed', 'Affiliated')
+    WHERE relationship IS NULL OR relationship NOT IN ('Owned', 'Managed')
+),
+
+bad_joined_years AS (
+    SELECT 'unc joined_year blank or not 1998-this year', ccn, COALESCE(CAST(joined_year AS VARCHAR), '(blank)')
+    FROM staging.stg_unc_health_hospitals
+    WHERE joined_year IS NULL OR joined_year NOT BETWEEN 1998 AND YEAR(CURRENT_DATE)
 ),
 
 bad_regions AS (
@@ -35,4 +42,5 @@ SELECT * FROM bad_ratings
 UNION ALL SELECT * FROM bad_discharges
 UNION ALL SELECT * FROM bad_payments
 UNION ALL SELECT * FROM bad_relationships
+UNION ALL SELECT * FROM bad_joined_years
 UNION ALL SELECT * FROM bad_regions;

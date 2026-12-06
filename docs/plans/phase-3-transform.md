@@ -29,7 +29,7 @@ raw.*  ──►  staging.* (views)  ──►  marts.* (tables)  ──►  dat
 | marts | `dim_drg` | DRG | 354 | DRG code + description, for the DRG slicer |
 | marts | `fact_inpatient_drg` | hospital × DRG | 4,459 | Discharges and payments; keys to both dimensions |
 
-**`dim_hospital` columns:** `ccn`, `hospital_name` (brand name from the inpatient file, falls back to the list name), `city`, `county`, `zip_code`, `hospital_type`, `ownership`, `emergency_services`, `region`, `star_rating`, `is_unc_health`, `unc_relationship` (Owned / Managed / Affiliated, from your seed), `has_inpatient_data`.
+**`dim_hospital` columns:** `ccn`, `hospital_name` (brand name from the inpatient file, falls back to the list name), `city`, `county`, `zip_code`, `hospital_type`, `ownership`, `emergency_services`, `region`, `star_rating`, `is_unc_health`, `unc_relationship` (Owned / Managed), `unc_joined_year`, `has_inpatient_data`.
 
 **`fact_inpatient_drg` columns:** `ccn`, `drg_code`, `total_discharges`, `avg_submitted_charge`, `avg_total_payment`, `avg_medicare_payment`, and `total_medicare_payment` (= discharges × average).
 
@@ -46,12 +46,14 @@ raw.*  ──►  staging.* (views)  ──►  marts.* (tables)  ──►  dat
 
 ## The seed you build by hand: `seeds/unc_health_hospitals.csv`
 ```csv
-ccn,hospital_name,relationship
-34xxxx,UNC Hospitals,Owned
+ccn,hospital_name,relationship,joined_year
+340061,UNC Hospitals,Owned,1998
 ...
 ```
-- **Your job:** list every hospital UNC Health owns, manages or is affiliated with (your decision: all three count), using UNC Health's own website, then find each CCN in the data. `relationship` is `Owned`, `Managed` or `Affiliated`. I'll give you a helper query that lists every NC hospital with its CCN, both names and county, so you can match them.
-- Name candidates already visible in the data include UNC Hospitals, Rex, UNC Health Blue Ridge, Nash, Wayne, Lenoir and Rockingham, but don't trust names alone; that's why the check below exists.
+- **Which hospitals:** every hospital on UNC Health's own website (owned and managed both count). One CCN can cover several campuses (UNC Hospitals includes Hillsborough; Rex includes Holly Springs), so the website's ~20 hospitals become **16 CCNs**.
+- **`relationship`** follows UNC Health's audited Annual Report 2022 (Note 1 and Note 9): **Owned** = UNC Health owns or controls it and includes it in its financial statements (5 CCNs); **Managed** = a separate legal entity under a management services agreement (11 CCNs). Earlier sources (Wikipedia, news) used "affiliate" loosely; the audited report shows no hospital in a third category, so `Affiliated` was dropped.
+- **`joined_year`** = the year the ownership or management agreement took effect (one rule for every hospital). Report dates first; the UNC website, WUNC (Rex, 2000) or Business North Carolina (Appalachian, 2022) where the report has no date.
+- **Not included:** CarolinaEast Medical Center (New Bern) signed a management agreement in May 2021 per the report, but today's UNC Health website doesn't list it, so it's left out. Membership is "as of" the website on 2026-12-06.
 - `hospital_name` is only there so the file is readable to you; the join uses `ccn`.
 
 ## Steps
@@ -76,7 +78,7 @@ ccn,hospital_name,relationship
 | `03_row_counts.sql` | fact rows ≠ raw inpatient rows (4,459), or hospital/DRG counts don't match their sources |
 | `04_totals_reconcile.sql` | total discharges in the fact ≠ the raw total (149,256): nothing lost or doubled in the joins |
 | `05_fact_keys_exist.sql` | a fact row's CCN or DRG code is missing from its dimension (no "(Blank)" in Power BI) |
-| `06_valid_values.sql` | star rating outside 1–5, or discharges < 11, or a negative payment |
+| `06_valid_values.sql` | star rating outside 1–5, discharges < 11, a negative payment, a UNC `relationship` other than Owned/Managed, a `joined_year` outside 1998–this year, or a blank region |
 | `07_seed_matches.sql` | a CCN in your UNC seed isn't a real NC hospital, or a county in the region seed has no NC hospital (catches typos) |
 
 ## Commands you'll run (PowerShell, from the repo folder)
@@ -144,7 +146,7 @@ Add `seeds/county_region.csv` (county → Charlotte metro / Triangle; everything
 | **Cell suppression** | CMS blanks out counts under 11 so no small group of patients can be identified. |
 
 ## Decisions (David, 2026-12-04)
-1. **UNC Health definition:** owned **plus managed and affiliated** hospitals. The seed's `notes` column says which each one is.
+1. **UNC Health definition:** owned **plus managed and affiliated** hospitals. Updated 2026-12-06 after research: every hospital on UNC Health's website is either Owned or Managed per its audited annual report, so the seed's `relationship` is `Owned` / `Managed`, plus `joined_year`.
 2. **Region column:** yes, in this phase. `seeds/county_region.csv` (`county,region`); counties not listed become "Rest of NC".
 3. **`dim_drg`:** yes, add it.
 

@@ -36,7 +36,8 @@ SELECT
     h.has_emergency_services,
     h.star_rating,                                                  -- NULL = not rated
     u.ccn IS NOT NULL                                               AS is_unc_health,
-    u.relationship                                                  AS unc_relationship,
+    u.relationship                                                  AS unc_relationship,   -- Owned / Managed
+    u.joined_year                                                   AS unc_joined_year,
     i.ccn IS NOT NULL                                               AS has_inpatient_data,
     h.ccn IS NOT NULL                                               AS in_cms_hospital_list
 FROM all_hospitals AS a
