@@ -1,7 +1,53 @@
 # Interview Guide: NC Hospital Market Snapshot
 
 ## 60-second summary
-_To write in Phase 5: what I built, why, and what it shows._
+**DRAFT** (rewrite in my own words, then say it out loud until it takes under a minute):
+"I wanted to practice the kind of question a health system strategy team asks: who has the market, and where do we fit? So I built an end-to-end project on public CMS Medicare data for North Carolina hospitals. Python pulls the data, a DuckDB warehouse stores it, SQL cleans it and builds a star schema with seven automated quality checks, and Power BI turns it into a two-page report. The main findings: UNC Health handles 15.6% of the state's Medicare inpatient discharges, and 39.5% in the Triangle, more than Duke, but it has no hospital in the Charlotte metro. And 81% of its volume is at 4- or 5-star hospitals, compared with 51% for everyone else. CMS has no health-system field, so I built the UNC Health hospital list myself from its annual report. I worked with an AI coding agent: I made the business and design decisions and approved every step, and it wrote most of the code."
+
+## Study sheet
+### Numbers to know (2024 Medicare inpatient data)
+| Fact | Number |
+|---|---|
+| NC Medicare inpatient discharges | 149,256 |
+| Medicare payments | $2.03 billion |
+| Hospitals with inpatient data / in the model | 78 / 122 |
+| UNC Health share of discharges | 15.6% (23,256) |
+| UNC Health hospitals (Medicare IDs) | 16, about 20 campuses |
+| UNC Health share of the Triangle | 39.5% (Duke's three hospitals: 35.7%) |
+| UNC Health hospitals in the Charlotte metro | 0 |
+| 10 largest hospitals' share | about 48% |
+| Discharges at 4–5 star hospitals | UNC Health 81%, everyone else 51% |
+| Lower UNC Health shares | arrhythmia (DRG 310) 4.6%, coronary bypass (DRG 236) 8.4% |
+| Average discharges per hospital | 5-star 3,237, 2-star 1,411 |
+| Avg Medicare payment per stay | UNC Hospitals $24,040, Rex $11,806 (case mix) |
+| Measures / SQL checks | 7 / 7 |
+
+### Quiz yourself (answer out loud, then check the section named)
+1. What does one row of the fact table mean? (*Phase 3: grain*)
+2. Why store total payment instead of CMS's average payment? (*Weighted average*)
+3. Why join on CCN and not hospital name? (*Phase 1 decisions*)
+4. Why load everything as text first? (*Phase 2*)
+5. What happens if a data quality check fails? (*Phase 3*)
+6. What's the difference between a measure and a column? (*Measure, DAX and filter context*)
+7. Why does Share of NC stay the same when you pick a region, but Share of Region changes? (*the measures table*)
+8. Why Import mode and not DirectQuery? (*Import mode*)
+9. Why is only UNC Health in color? (*Colors*)
+10. Why a 100% stacked bar for the star-rating mix? (*Why each visual*)
+11. What can't this data tell you? (*Limitations in the README*)
+12. Which parts did you do, and which did the agent do? (*"Me vs. the agent" in each phase*)
+
+### What I'd do next (if I had more time or worked at UNC Health)
+- **All payers, not just Medicare:** add commercial, Medicaid and Medicare Advantage volume (for example from a state all-payer discharge dataset, which I'd need to look into) so the share becomes true market share.
+- **Trends:** add earlier years to see whether UNC Health's share is growing in each region.
+- **Competitors by system:** map Atrium, Novant, Duke and ECU Health hospitals, the same way I mapped UNC Health.
+- **Fair cost comparisons:** compare payment for the same DRG across hospitals, or adjust for case mix.
+- **Service areas by drive time,** not county lines, for a closer view of who competes with whom.
+
+### Before the interview
+- Open the `.pbip` in Power BI Desktop, select **Refresh**, and check that the totals read 149,256 and 15.6%.
+- Clear every slicer, start on page 1, and collapse the Filters pane.
+- Have the README and one SQL file (`sql/marts/01_dim_hospital.sql`) open in tabs.
+- Practice the DRG slicer move (pick DRG 310) so it's smooth live.
 
 ## Architecture
 Ingest → Store → Transform → Serve
@@ -353,10 +399,17 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | **Power BI Pro license** | A badge that lets you share reports with colleagues; both people need one. |
 
 ## Likely questions
-- Walk me through a SQL transform.
-- What did the agent do vs. what did you do?
-- What went wrong, and how did you fix it?
-- How would you handle data with patient information?
+**"Walk me through a SQL transform."**
+**DRAFT:** I'd open `01_dim_hospital.sql`. It builds the hospital table in steps, one CTE each: start from the cleaned CMS hospital list, add the one hospital that's only in the inpatient data (Duke Health Raleigh), fix its county with a documented override, join my UNC Health seed to flag members, join the county-to-region seed, and add the city when two hospitals share a name, like the two WakeMeds. Each CTE does one job, so you can read it top to bottom, and a check afterwards makes sure every key is unique.
+
+**"What did the agent do, and what did you do?"**
+**DRAFT:** I set the rules and made the decisions; the agent did most of the typing. I chose the question, wrote the rules file it follows, approved a written plan before each phase, made the definition calls (which hospitals count as UNC Health, how regions are drawn), researched UNC Health's hospitals myself and built those seed files, chose the report's story and design, and merged every pull request. The agent wrote most of the Python and SQL and the first version of the report pages, and I rebuilt the pages myself. I can explain every file, and the interview guide records who did what in each phase.
+
+**"What went wrong, and how did you fix it?"**
+**DRAFT:** Two examples. The CMS inpatient API went down mid-project, so I switched to the CSV that CMS publishes and checked the row counts matched exactly. And while designing the report, the two WakeMed hospitals showed up as one bar because both were named "Wakemed". I fixed the names in SQL and added a check that fails if any two hospitals share a name, so it can't happen again silently.
+
+**"How would you handle data with patient information?"**
+**DRAFT:** This project uses only public, aggregated CMS data, and CMS already hides any count under 11. With real patient data I'd follow HIPAA and the health system's rules: work only inside approved, secured systems, use the minimum data needed, never copy it to a laptop or a personal tool like this repo, and use de-identified or aggregated data for reporting. And I wouldn't send patient data to an AI tool unless the organization had approved that tool for it.
 
 ## Demo outline (5 minutes)
 1. The question and why it matters to a health system (30 sec)
