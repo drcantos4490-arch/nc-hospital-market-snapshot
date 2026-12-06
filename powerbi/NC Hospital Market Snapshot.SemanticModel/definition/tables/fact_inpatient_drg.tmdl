@@ -1,0 +1,78 @@
+table fact_inpatient_drg
+	lineageTag: aad5d8d2-9335-476a-ab96-0916e0af4e8c
+
+	column ccn
+		dataType: string
+		lineageTag: 484a9598-5d73-4be6-a9ee-171d579fddbc
+		summarizeBy: none
+		sourceColumn: ccn
+
+		annotation SummarizationSetBy = Automatic
+
+	column drg_code
+		dataType: string
+		lineageTag: 66f79e86-39ce-406c-ba74-365dc71579d9
+		summarizeBy: none
+		sourceColumn: drg_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_discharges
+		dataType: int64
+		formatString: 0
+		lineageTag: 803a0bf2-9358-487a-835a-56f7fae9e244
+		summarizeBy: sum
+		sourceColumn: total_discharges
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_submitted_charge
+		dataType: double
+		lineageTag: e155f4d1-4ebb-416f-b8cc-3ec4e2f8a150
+		summarizeBy: sum
+		sourceColumn: avg_submitted_charge
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_total_payment
+		dataType: double
+		lineageTag: dc7df643-37cd-46f4-b4cd-acb4a5f0075a
+		summarizeBy: sum
+		sourceColumn: avg_total_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_medicare_payment
+		dataType: double
+		lineageTag: 32a16f11-6f35-4a05-a695-87a14a4556db
+		summarizeBy: sum
+		sourceColumn: avg_medicare_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_medicare_payment
+		dataType: double
+		lineageTag: 406f330d-549b-4760-ab05-f9c46c55f6a4
+		summarizeBy: sum
+		sourceColumn: total_medicare_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_inpatient_drg = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents("C:\Users\drcan\Projects\nc-hospital-market-snapshot\data\marts\fact_inpatient_drg.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

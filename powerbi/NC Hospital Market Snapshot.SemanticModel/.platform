@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NC Hospital Market Snapshot"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f4b60a25-24ab-4ca4-8594-2a9c5125593d"
+  }
+}

@@ -1,0 +1,8 @@
+relationship AutoDetected_1e3cebe2-9a59-4176-9154-a1eb31c3408c
+	fromColumn: fact_inpatient_drg.ccn
+	toColumn: dim_hospital.ccn
+
+relationship AutoDetected_29557e84-fd13-472b-8a63-b00ccf89cbb8
+	fromColumn: fact_inpatient_drg.drg_code
+	toColumn: dim_drg.drg_code
+
