@@ -1,0 +1,158 @@
+/// One row per NC hospital (CCN): CMS hospital list plus any hospital found only in the inpatient file. Includes UNC Health flags and region.
+table Hospital
+	lineageTag: 5b29a8eb-d1d7-4db2-a202-08c2cbab0828
+
+	/// CMS Certification Number: the hospital's unique ID in every CMS dataset.
+	column CCN
+		dataType: string
+		lineageTag: d7a7d369-8870-4511-b361-d17eb1d0dadd
+		summarizeBy: none
+		sourceColumn: ccn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hospital Name'
+		dataType: string
+		lineageTag: 9ca9cfea-c533-47a1-af2f-b845883e685c
+		summarizeBy: none
+		sourceColumn: hospital_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 10e9fcf9-46d6-4754-91f6-aa31ea4c73e5
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	/// NC county from the CMS hospital list. Duke Health Raleigh (CCN 340073) is not in that list; its county (Wake) is set by hand in 01_dim_hospital.sql.
+	column County
+		dataType: string
+		lineageTag: 0ad9d4ef-a83a-44d2-a38c-2a8b8557a50d
+		dataCategory: County
+		summarizeBy: none
+		sourceColumn: county
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Zip Code'
+		dataType: string
+		lineageTag: 3a9b6332-bf2e-4787-956f-76e90ca0bb1e
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: zip_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Charlotte metro, Triangle or Rest of NC, from seeds/county_region.csv (federal metro area counties).
+	column Region
+		dataType: string
+		lineageTag: 5fafa7e9-1a95-46ff-9569-d4a704c6d6cb
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hospital Type'
+		dataType: string
+		lineageTag: 79af4f5e-e6d9-4ceb-83fc-21bd9868d2c5
+		summarizeBy: none
+		sourceColumn: hospital_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ownership
+		dataType: string
+		lineageTag: fc92fd6a-554a-41b3-b6e4-57fc96881767
+		summarizeBy: none
+		sourceColumn: ownership
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Has Emergency Services'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e06461ab-3fad-4d00-8c0c-9fd80b2378ef
+		summarizeBy: none
+		sourceColumn: has_emergency_services
+
+		annotation SummarizationSetBy = Automatic
+
+	/// CMS overall hospital star rating, 1 to 5 (current). Blank = not rated (often psychiatric, VA and critical access hospitals).
+	column 'Star Rating'
+		dataType: int64
+		formatString: 0
+		lineageTag: 16791389-a9fc-40bd-aba8-be0f46ba2856
+		summarizeBy: none
+		sourceColumn: star_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True for the 16 hospitals UNC Health owns or manages, from seeds/unc_health_hospitals.csv.
+	column 'Is UNC Health'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e96ac7ac-9a78-4b09-865a-cf505a539d28
+		summarizeBy: none
+		sourceColumn: is_unc_health
+
+		annotation SummarizationSetBy = Automatic
+
+	/// "UNC Health" or "Other". Same as Is UNC Health, as text for slicers.
+	column 'Health System Group'
+		dataType: string
+		lineageTag: c1bde4e7-c5e4-4bee-9f44-bc1bb6de0231
+		summarizeBy: none
+		sourceColumn: health_system_group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Owned or Managed (management services agreement). Blank for non-UNC hospitals.
+	column 'UNC Relationship'
+		dataType: string
+		lineageTag: a967ffd9-ef24-45e2-aefa-5d0df90cc015
+		summarizeBy: none
+		sourceColumn: unc_relationship
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UNC Joined Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: c8ed3615-8a7c-4297-99fa-952e56c5dc19
+		summarizeBy: none
+		sourceColumn: unc_joined_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Has Inpatient Data'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9df4646a-ba09-4827-938a-096f27015e25
+		summarizeBy: none
+		sourceColumn: has_inpatient_data
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'In CMS Hospital List'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 15a920b7-1bce-4c03-9447-ec316c031aa6
+		summarizeBy: none
+		sourceColumn: in_cms_hospital_list
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_hospital = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(MartsFolder & "dim_hospital.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

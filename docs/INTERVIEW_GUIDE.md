@@ -8,7 +8,7 @@ Ingest → Store → Transform → Serve
 - **Ingest:** Python pulls NC hospital info (CMS API) and Medicare inpatient volume by DRG (CMS CSV) into raw JSON.
 - **Store:** Python loads both raw JSON files into a single-file DuckDB database (`raw` schema), every column kept as text.
 - **Transform:** SQL files clean the raw text (`staging`), build a star schema (`marts`), run 7 data quality checks, then export the marts as Parquet files for Power BI. One command (`run_pipeline.py`) runs everything.
-- **Serve:** _Phase 4_
+- **Serve:** Power BI Desktop imports the three Parquet files into a semantic model (3 tables, 2 relationships, 7 measures), saved as a Power BI Project (PBIP) so it lives in Git as text. Two report pages answer the question.
 
 ## How I worked
 - Plan → approve → implement → review when needed → PR → merge
@@ -19,6 +19,7 @@ Ingest → Store → Transform → Serve
 ## Instructions, skills, MCPs
 - CLAUDE.md: my rules for the agent
 - powerbi-authoring skill + Power BI MCP: semantic model
+- Power BI report CLI (from the same skill): wrote the first draft of the report pages as files, checked them, and took screenshots in Desktop to review
 - Microsoft Learn MCP: checked Power BI facts against official docs
 
 ## Phase notes
@@ -81,9 +82,94 @@ Ingest → Store → Transform → Serve
 **DRAFT:** The CMS data has no health-system column, so I built that list by hand as a seed file. I started from UNC Health's own website, then used its audited annual report to label each hospital: Owned means UNC Health includes it in its financial statements; Managed means it's a separate organization that UNC Health runs under a management services agreement. News articles and Wikipedia used "affiliate" loosely, so I went with the audited report. A check in the pipeline confirms every CCN I typed exists in the CMS data, which catches typos.
 
 ### Phase 4: Serve
+**Built**
+- A Power BI semantic model on the three Parquet files: `Hospital` and `DRG` each filter `Inpatient DRG` (one-to-many, single direction), a `MartsFolder` parameter for the file path, friendly column names, hidden raw columns, and 7 measures. Every measure was checked against the same number computed in DuckDB SQL.
+- Two report pages, **Market overview** and **Hospital comparison**, saved as a Power BI Project (PBIP) in `powerbi/`.
+- Two SQL fixes found while building: Duke Health Raleigh's county (so it lands in the Triangle) and unique display names for the two WakeMed hospitals (Raleigh vs. Cary), plus a check that fails if two hospitals ever share a name.
+
+**Decisions**
+- Import mode: the data is small (4,459 fact rows) and changes once a year, so a copy inside Power BI is fastest and simplest.
+- Measures instead of summing columns in visuals: one definition of "discharges" or "share" that every visual reuses.
+- Average payment = total payment ÷ total discharges (a weighted average), never an average of CMS's averages.
+- Fluent 2 base theme (Power BI's default) with no custom theme; my own page background; one highlight color for UNC Health.
+- PBIP instead of PBIX: the model and pages are text files, so Git shows exactly what changed.
+
+**Me vs. the agent**
+- Me: chose the question and the story for both pages, approved the plan and every design choice, accepted the Power BI MCP license terms, decided on the WakeMed fix and the extra measure, picked the page background template, and am rebuilding both pages by hand in Power BI Desktop to learn the tool.
+- Agent: built the model through the Power BI MCP (relationships, measures, formats), checked every measure against DuckDB, wrote the SQL fixes, checked the Microsoft docs, and built the first version of both pages as PBIR files, then checked them with screenshots in Desktop and fixed what looked wrong (cut-off columns, rounded numbers, colors, an overstated title).
+
+**Likely question:** "Walk me through your dashboard."
+**DRAFT:** See the screen-share walkthrough below. Start with the question, then the four headline numbers, then one finding per visual, and end with the caveats in the footnote.
 
 ## Report design choices
-_Phase 4: template/theme, filter placement, why each visual._
+
+### The question the report answers
+"Which North Carolina hospitals handle the most Medicare inpatient volume, for which conditions, and how do they compare on CMS quality ratings? Where do UNC Health hospitals fit?"
+- Why a strategy team cares: market share by region and by condition shows where a system is strong, where competitors lead, and where there's room to grow. Pairing volume with quality shows whether the volume sits at well-rated hospitals.
+- Page 1 answers "who has the volume, and where does UNC Health fit?" Page 2 answers "does volume line up with quality, and how do UNC Health hospitals compare?"
+
+### Screen-share walkthrough (about 3 minutes, Power BI Desktop open)
+1. **The question** (page 1 title): "I wanted to know who handles NC's Medicare inpatient volume and where UNC Health fits."
+2. **Headline numbers:** 149,256 Medicare discharges, $2.03 billion in Medicare payments, 78 hospitals with data, UNC Health at **15.6%**.
+3. **Top 15 bar chart:** "Volume is concentrated: the 10 largest hospitals handle about 48% of discharges. Rex and UNC Hospitals are UNC Health's two biggest."
+4. **Region chart:** "UNC Health holds **39.5%** of the Triangle, more than Duke's three hospitals combined (35.7%), but has no hospital in the Charlotte metro. Charlotte is Atrium and Novant territory."
+5. **Condition table, then the DRG slicer live:** "The top conditions are sepsis, heart failure and pneumonia, and UNC Health's share is steady at 15–17% on these. If I pick a cardiac DRG in the slicer, the share drops: arrhythmia (DRG 310) is 4.6% and bypass surgery (DRG 236) is 8.4%. That's a possible gap a strategy team would ask about."
+6. **Page 2, star mix bar:** "**81%** of UNC Health's Medicare discharges are at 4- or 5-star hospitals, compared with 51% for everyone else. 56% are at 5-star hospitals."
+7. **Scatter:** "5-star hospitals average about 3,200 discharges each vs. about 1,400 for 2-star, but the relationship is loose: some of the largest hospitals are 3-star. I wrote the title to say exactly that, not more."
+8. **Table:** "Every hospital side by side. UNC Hospitals averages about $24,000 per stay vs. Rex at about $11,800. That's case mix, not efficiency: an academic medical center treats sicker patients."
+9. **Footnote and caveats:** 2024 data with today's star ratings and membership; CMS hides counts under 11; critical access hospitals aren't in this dataset.
+
+### Why each visual (purpose → why this chart type)
+| Visual | Purpose | Why this type |
+|---|---|---|
+| Multi-value card (4 numbers) | Size of the market and UNC Health's overall share, before any detail | One card with four values keeps them aligned and evenly spaced; cards are for a few headline numbers |
+| Top 15 hospitals (horizontal bar) | Who has the volume; where UNC Health ranks | Horizontal bars fit long hospital names; sorted largest first; data labels instead of an axis so the exact number is on the bar. Top 15 (a Top N filter) because 78 bars would be unreadable. |
+| UNC Health share by region (bar) | Where UNC Health is strong (Triangle) and absent (Charlotte) | Only 2–3 regions, so a simple bar with labels is easiest to read. The subtitle explains the missing Charlotte bar, because a blank is easy to misread. |
+| Top 10 conditions (table with shading) | Which conditions drive volume and UNC Health's share of each | Condition names are long sentences, which fit a table better than a chart axis. The light-to-dark blue shading lets the eye find the highest shares without reading every number. |
+| Scatter (star rating vs. discharges) | Do higher-rated hospitals handle more volume? | Scatter is the standard chart for "is X related to Y?" One dot per hospital, UNC Health in blue. |
+| 100% stacked bar (star mix by group) | Is UNC Health's volume at better-rated hospitals than everyone else's? | Comparing UNC Health (23K discharges) with everyone else (126K) in raw numbers would be unfair; 100% bars compare the *mix*, so the groups are on equal footing. |
+| Hospital table | The detail behind every chart, for "what about hospital X?" questions | A table is the right answer when people want to look up exact values. Sorted by discharges. |
+| Footnote | Honesty about the data's limits | Caveats belong on the page, not only in my head. |
+
+### Titles
+- Page titles are the question the page answers, so the viewer knows what to look for.
+- Visual titles say what the chart shows; subtitles say how to read it or give a caveat ("No UNC Health hospital is in the Charlotte metro, so that region has no bar").
+- Where a title states a finding, it is only as strong as the data: the scatter says "5-star hospitals average more Medicare stays, but volume varies widely at every rating", not "higher quality means more volume".
+
+### Slicers (filters)
+- Three dropdown slicers, Region, Hospital type and Condition (DRG), in the same spot at the top right of both pages. The viewer always knows where the filters are, and the title keeps the top-left spot, where people look first.
+- Dropdowns instead of lists: they take little space and work for long lists (354 DRGs). The DRG dropdown has a search box.
+- Each page's slicers filter only that page (not synced yet), so I can show page 1 for all of NC and page 2 for one region.
+
+### Colors
+- **One highlight color:** UNC Health in blue, every other hospital in gray. The viewer's eye goes straight to UNC Health, which is the point of the report. Blue also nods to UNC's Carolina blue.
+- **Blue means UNC Health, and only that.** The star-rating bar uses shades of green instead, light to dark for 1 to 5 stars, because star ratings are ordered and a single-hue scale shows order. Unrated hospitals are light gray.
+- The condition table's shading runs from white to light blue (higher UNC Health share = darker).
+- No red/green pairs, so the report works for color-blind viewers.
+
+### Theme and template
+- **Theme:** Fluent 2, Power BI's default base theme for new reports. It gives a 1920×1080 canvas, a gray background, rounded corners, consistent fonts and subtitles on every visual. I kept the default rather than a custom theme so all formatting is consistent and easy to explain. ([Microsoft Learn: Visual defaults, Fluent 2](https://learn.microsoft.com/power-bi/create-reports/power-bi-reports-visual-defaults#fluent-2))
+- **Template:** a page background image ("Crystal Mint") that I added to Page 1: a soft gradient from white in the middle to light blue and mint at the edges. It's set to **Fit**, so it scales to the page and exports to PDF without distortion. Calm blue/mint suits healthcare and doesn't compete with the UNC Health blue in the charts. _Source of the template: ___ (fill in where I got it)._
+- A theme and a template are different: the theme controls how every visual looks (fonts, colors, padding); the background is just a picture behind the visuals.
+
+### Sharing the report
+- **Power BI Desktop is free** and needs no account. That's how I demo it live.
+- **Power BI service (the website)** needs a work or school account; Gmail isn't accepted. With a free license I can publish to *My workspace* for myself, but **sharing a link needs a Pro or Premium Per User license** for me and the viewer. ([Licenses](https://learn.microsoft.com/power-bi/fundamentals/end-user-license#licenses), [personal email](https://learn.microsoft.com/power-bi/fundamentals/service-self-service-sign-up-help#sign-up-and-account-access))
+- **Publish to web** makes a public link anyone can open with no sign-in. It's off unless the organization's admin turns it on, and free users can't create one. The data here is public CMS data, so it would be safe content-wise. ([Publish to web](https://learn.microsoft.com/power-bi/collaborate-share/service-publish-to-web))
+- **What I do instead:** PDF export (**File → Export → Export to PDF**, one page per report page; note the background image doesn't export), screenshots in the README, the GitHub repo (anyone with Power BI Desktop can open the PBIP and rebuild the data with `run_pipeline.py`), and a live demo in Desktop. ([Export to PDF](https://learn.microsoft.com/power-bi/collaborate-share/end-user-pdf#export-to-pdf-from-power-bi-desktop))
+
+### Defending the decisions (likely questions)
+**"Why did you put the data in a semantic model instead of just querying SQL?"**
+**DRAFT:** The SQL warehouse does the cleaning and builds the tables. The semantic model is the layer people actually use: it knows how the tables relate and holds the business definitions, like "UNC Health share", in one place. Every visual and every slicer reuses the same measure, so a number on page 1 and page 2 can't disagree.
+
+**"Why DuckDB and Parquet? We use SQL Server / Fabric / Snowflake."**
+**DRAFT:** For a one-person project I wanted a real SQL warehouse with no server to set up, and DuckDB is a full SQL database in one file. The SQL I wrote is standard: CTEs, joins, window functions, so it would move to SQL Server or Fabric with small changes. Parquet is just the hand-off format: a compressed table file that keeps column types, which Power BI imports directly. In Fabric, the same layers would be a lakehouse and Direct Lake instead of Import.
+
+**"How do you know the numbers are right?"**
+**DRAFT:** Three layers of checking. The pipeline runs 7 SQL data quality checks and refuses to export if one fails, including one that confirms the fact table's total matches what CMS sent: 149,256 discharges. Then I checked each Power BI measure against the same number computed in SQL, including edge cases like a single hospital and a single DRG. And the report's footnote is upfront about what the data can't show.
+
+**"Why is the average payment so different between UNC Hospitals and Rex?"**
+**DRAFT:** Case mix. UNC Hospitals is the academic medical center, so it gets the most complex cases: transplants, trauma, bypass surgery. Rex has more routine admissions. Medicare pays more for complex DRGs, so a higher average per stay doesn't mean less efficient. To compare efficiency fairly you'd compare the same DRG across hospitals, which the DRG slicer lets you do.
 
 ## If I built this in Fabric
 Lakehouse instead of DuckDB, notebooks or pipelines for ingest, Direct Lake instead of Import
@@ -135,6 +221,72 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 - CMS gives an *average* payment per hospital × DRG. Averaging those averages would count a DRG with 11 patients the same as one with 900.
 - So the fact stores total payment (average × discharges), and the report divides total payment by total discharges.
 
+**PBIX vs. PBIP (two ways to save a Power BI file)**
+- PBIX: one binary file holding the model, the report and the imported data. Git sees it as a black box: it can tell the file changed, not *what* changed.
+- PBIP (Power BI Project): the same work saved as a folder of text files: a `.SemanticModel` folder (tables, relationships, measures), a `.Report` folder (pages, visuals) and a small `.pbip` file that opens them. The imported data stays in `cache.abf`, which `.gitignore` excludes, so only the definitions go to GitHub.
+- Excel version: PBIX is a sealed `.xlsx`; PBIP is like saving every tab and every formula as its own text file you can compare line by line.
+- Why I chose PBIP: Git shows a readable diff of every model change (a new measure is a few added lines), and the Power BI MCP can work on the files.
+- How I'd say it: "I saved the report as a Power BI Project instead of a PBIX, so the model lives in Git as text and every change is reviewable in a pull request."
+
+**TMDL (Tabular Model Definition Language)**
+- What: the text format PBIP uses for the semantic model: one `.tmdl` file per table, plus files for relationships and model settings. Readable, indented, YAML-like.
+- Example: a measure is just `measure 'Total Discharges' = SUM('Inpatient DRG'[Total Discharges])` with its format string on the next line.
+- SQL version: like keeping your `CREATE TABLE` and `CREATE VIEW` scripts in Git instead of only the database file.
+- The report side has its own text format, PBIR (JSON, one file per page and visual).
+- Source: [Power BI Desktop projects](https://learn.microsoft.com/power-bi/developer/projects/projects-overview), [semantic model folder / TMDL](https://learn.microsoft.com/power-bi/developer/projects/projects-dataset#tmdl-format).
+
+**DuckDB**
+- What: a SQL database that lives in one file (`data/warehouse.duckdb`). No server, no login, no install beyond a Python package. You write normal SQL against it.
+- Excel version: like an Excel workbook you query with SQL instead of formulas, and that handles millions of rows.
+- SQL Server version: the same idea as a SQL Server database with schemas (`raw`, `staging`, `marts`), minus the server. It's built for analysis (fast `GROUP BY` and `SUM` over many rows), not for an app taking many small writes.
+- Why here: one person, small data, and I wanted real SQL layers I can explain. In a hospital system this would be SQL Server, Snowflake or a Fabric lakehouse; the SQL would mostly carry over.
+- How I'd say it: "DuckDB gave me a real SQL warehouse in a single file, so the project runs on a laptop with one command."
+
+**Semantic model**
+- What: the layer inside Power BI between the tables and the visuals. It holds the tables, how they relate, and the business calculations (measures), with friendly names and formats.
+- Excel version: a PivotTable's data model: you load tables, link them, and define calculated fields once, then any PivotTable can use them.
+- SQL version: think of it as a set of saved views plus the join logic, so report users never write a join; they drag a field and the model knows how to get there.
+- Ours: 3 tables (`Hospital`, `DRG`, `Inpatient DRG`), 2 relationships, 7 measures. Columns people shouldn't sum by mistake (raw discharges, payments) are hidden, so everyone uses the measures.
+- How I'd say it: "The semantic model is where the business definitions live, so every visual answers with the same definition of share."
+
+**Relationship (one-to-many, single direction)**
+- One hospital row matches many fact rows (one per DRG). Picking a hospital filters the fact table, but filtering the fact table doesn't filter the hospital list back.
+- SQL version: the `JOIN fact ON fact.ccn = hospital.ccn` that Power BI writes for you, with `Hospital` as the lookup side.
+- Why single direction: it's the predictable default for a star schema; filters flow from labels (dimensions) to numbers (facts).
+
+**Measure, DAX and filter context**
+- A measure is a formula that's recalculated for every cell of a visual, using whatever filters apply there: the slicers, the bar's hospital, the table row's DRG. Those filters are the *filter context*.
+- SQL version: a measure is a `SUM(...)` whose `WHERE` and `GROUP BY` come from the visual. A bar for Rex Hospital is `SUM(discharges) WHERE hospital = 'Rex'`, plus whatever the slicers add.
+- DAX is the formula language for measures, like Excel formulas built for tables.
+- `CALCULATE` changes the filters for one calculation. `REMOVEFILTERS(Hospital)` means "ignore which hospital, region or type is selected". It's how you get a denominator.
+
+| Measure | What it means | SQL / Excel equivalent |
+|---|---|---|
+| Total Discharges | Sum of discharges in the current filters | `SUM(discharges)` |
+| Total Medicare Payment | Sum of Medicare payments | `SUM(medicare_payment)` |
+| Avg Medicare Payment | Payment per stay, weighted by volume | `SUM(payment) / SUM(discharges)`, never `AVG(avg_payment)` |
+| Hospital Count | Hospitals with inpatient data in the current filters | `COUNT(DISTINCT ccn)` from the fact table (78, not 122: critical access and psych hospitals have no rows) |
+| Share of NC Discharges | This hospital's share of all NC volume | `SUM(x) / SUM(x) OVER ()`, a grand total that ignores the hospital filters |
+| Share of Region Discharges | This hospital's share of its own region | `SUM(x) / SUM(x) OVER (PARTITION BY region)` |
+| UNC Health Share | UNC Health's share of whatever is selected | `SUM(CASE WHEN is_unc THEN x END) / SUM(x)`, like `SUMIFS / SUM` in Excel |
+
+**Import mode**
+- Power BI copies the data from the Parquet files into its own compressed in-memory store when you hit Refresh. Visuals then query that copy, which is very fast.
+- Excel version: like pasting values from another workbook instead of keeping live links; you refresh to pull the latest.
+- Why: small data that changes once a year. DirectQuery (live queries to the source) is for data too big to copy or that must be up to the minute.
+
+**Power Query parameter (`MartsFolder`)**
+- A named setting that holds the folder path to the Parquet files. All three table queries use it.
+- Excel version: one input cell that every formula points to, so you change the path in one place.
+- Why: if the repo moves to another computer, you change one value instead of editing three queries.
+
+**Top N filter**
+- A filter on one visual that keeps only the top N items by a value: here, the top 15 hospitals by discharges and the top 10 DRGs.
+- SQL version: `ORDER BY SUM(discharges) DESC` with `TOP 15`. It respects the slicers, so with Region = Triangle you get the Triangle's top 15.
+
+**Conditional formatting**
+- Cell colors driven by the value, like Excel's color scales. The condition table shades UNC Health share from white (low) to blue (high).
+
 ## Glossary
 | Term | Analogy |
 |---|---|
@@ -183,6 +335,22 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | **Owned vs. managed hospital** | Owning the building vs. being hired to run it: a managed hospital keeps its own board and owner but UNC Health runs day-to-day operations under a management services agreement. |
 | **MSA (metro area)** | The federal government's official "city plus its commuter counties", like a hospital's primary service area drawn by the Census. |
 | **Critical access hospital** | A small rural hospital (25 beds or fewer) paid differently by Medicare, so it doesn't appear in this inpatient dataset. |
+| **PBIX vs. PBIP** | A sealed binder vs. the same binder with every page as a separate document in a shared folder, so you can see which page changed. |
+| **TMDL** | The model's recipe written out in plain text: tables, relationships and measures you can read and compare. |
+| **Semantic model** | The hospital's master chargemaster: one agreed definition of every item, so every department bills it the same way. |
+| **Measure** | A formula on a whiteboard that recalculates for whichever unit you point at. |
+| **DAX** | The formula language for measures, like Excel formulas built for whole tables. |
+| **Filter context** | The filters applied to one cell of a visual, like a census report run for "this unit, this month". |
+| **Relationship (one-to-many)** | One patient, many visits: the patient table looks up into the visit table by ID. |
+| **Import mode** | Photocopying the chart into Power BI so it reads fast; refresh to get a new copy. |
+| **Power Query parameter** | One input cell every formula points to, like the date at the top of a schedule. |
+| **Top N filter** | Showing only the 15 busiest units on the board. |
+| **Conditional formatting** | Color-coding a lab result sheet so high values jump out. |
+| **Base theme (Fluent 2)** | The hospital's standard form template: fonts, spacing and colors every form starts from. |
+| **Page background (template)** | Letterhead paper: it sits behind the content and doesn't change it. |
+| **Highlight color** | The one red wristband in a ward: one color draws the eye to what matters. |
+| **Publish to web** | Posting a flyer on a public bulletin board: anyone can read it, no badge needed. |
+| **Power BI Pro license** | A badge that lets you share reports with colleagues; both people need one. |
 
 ## Likely questions
 - Walk me through a SQL transform.
@@ -194,5 +362,5 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 1. The question and why it matters to a health system (30 sec)
 2. Architecture diagram (1 min)
 3. One SQL file, explained (1 min)
-4. The report, live: layout, filters, why these visuals (2 min)
+4. The report, live: follow the screen-share walkthrough under Report design choices (2–3 min)
 5. What I learned and how I worked with the agent (30 sec)

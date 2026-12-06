@@ -1,0 +1,61 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 730,
+            "y": 27
+          },
+          "nodeIndex": "DRG",
+          "nodeLineageTag": "66f89cdb-9ff1-4d30-bf3f-2d881a25d7b6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 180
+          },
+          "nodeIndex": "Hospital",
+          "nodeLineageTag": "5b29a8eb-d1d7-4db2-a202-08c2cbab0828",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 453,
+            "y": 287
+          },
+          "nodeIndex": "Inpatient DRG",
+          "nodeLineageTag": "aad5d8d2-9335-476a-ab96-0916e0af4e8c",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

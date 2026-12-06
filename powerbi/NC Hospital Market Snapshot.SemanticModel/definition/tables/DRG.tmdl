@@ -1,0 +1,31 @@
+/// One row per Medicare DRG (condition or procedure).
+table DRG
+	lineageTag: 66f89cdb-9ff1-4d30-bf3f-2d881a25d7b6
+
+	/// MS-DRG: Medicare's code for the condition or procedure behind an inpatient stay.
+	column 'DRG Code'
+		dataType: string
+		lineageTag: 97da8c90-e8f8-4c92-8d18-7f689983e853
+		summarizeBy: none
+		sourceColumn: drg_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DRG Description'
+		dataType: string
+		lineageTag: cb227afa-d360-4017-95e4-e93e56eb5c2b
+		summarizeBy: none
+		sourceColumn: drg_description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_drg = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(MartsFolder & "dim_drg.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
