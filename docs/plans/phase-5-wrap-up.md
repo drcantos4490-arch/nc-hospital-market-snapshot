@@ -8,6 +8,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 4. A polished PDF of the Power BI report
 5. All of the above agree with each other
 6. A thorough interview guide to study from and explain the project
+7. An elevator speech for "Tell me about yourself", in the interview guide (modeled on one a friend wrote that David likes)
 
 ## Where each item stands (2026-12-06)
 | # | Item | Status | What's missing |
@@ -18,6 +19,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 | 4 | Report PDF | Claude's draft pages exist; David's rebuild started | David's hand-built pages, then export |
 | 5 | Alignment | Not checked | One fact sheet, every document checked against it |
 | 6 | Interview guide | Phases 1–4 written | 60-second summary, DRAFT answers rewritten by David, a study section |
+| 7 | Elevator speech | Not started | David's friend's example to model it on |
 
 **From the job posting:** the application wants **one combined PDF** with the cover letter (addressed to the "AIP Selection Committee"), resume and unofficial transcript, uploaded in the resume field. So items 2 and 3 end as separate PDFs *and* one combined application PDF.
 
