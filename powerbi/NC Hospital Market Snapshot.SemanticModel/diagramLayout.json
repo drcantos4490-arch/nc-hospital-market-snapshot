@@ -10,8 +10,8 @@
       "nodes": [
         {
           "location": {
-            "x": 283,
-            "y": 0
+            "x": 730,
+            "y": 27
           },
           "nodeIndex": "DRG",
           "nodeLineageTag": "66f89cdb-9ff1-4d30-bf3f-2d881a25d7b6",
@@ -36,8 +36,8 @@
         },
         {
           "location": {
-            "x": 462,
-            "y": 187
+            "x": 453,
+            "y": 287
           },
           "nodeIndex": "Inpatient DRG",
           "nodeLineageTag": "aad5d8d2-9335-476a-ab96-0916e0af4e8c",

@@ -89,11 +89,30 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 1. **Duke Health Raleigh (CCN 340073) region:** it isn't in the CMS hospital list, so it had no county and region "Unknown". Fixed in SQL with one documented override (county = WAKE → Triangle), since transformations belong in SQL.
 2. **Health system slicer:** add a text column `health_system_group` = "UNC Health" / "Other" to `dim_hospital`; it reads better in a slicer than TRUE/FALSE. A full system list (Atrium, Novant, Duke, ECU Health…) would need a new hand-built seed: a later extra, not now.
 3. **Friendly names:** rename tables and columns in Power BI ("Hospital Name" instead of `hospital_name`). The SQL and Parquet keep snake_case. Hidden fact columns became `Discharges`, `Medicare Payment` and `CMS Avg …`, because a measure can't share a name with a column in its table (`Total Discharges` is the measure).
+4. **Power BI MCP license:** David accepted the MCP's EULA when it asked on first use.
 5. **`KEEPFILTERS` in UNC Health Share:** without it, a slicer set to "not UNC Health" would be overwritten and the measure would still show UNC's share. With it, that selection correctly shows blank.
 6. **Unique hospital names (found during page design):** WakeMed Raleigh and WakeMed Cary were both "Wakemed", so a visual by name merged them into one bar. Fixed in `01_dim_hospital.sql` (add the city when a name repeats) and guarded by a new duplicate-name test in check 01, which failed before the fix and passes after.
-4. **Power BI MCP license:** still open. If the MCP asks to accept its EULA, Claude shows David the text and waits.
 
 ## Not in this phase
-- Report page design (David).
+- Publishing beyond Power BI Desktop (see "Sharing the report" in the interview guide).
 - Publishing to the Power BI service / Fabric.
 - Row-level security, date tables, calculation groups.
+
+## Status (2026-12-06)
+**Done**
+- Model: 3 tables, 2 relationships, 7 measures, `MartsFolder` parameter, friendly names, hidden raw columns. Every measure matches DuckDB.
+- SQL fixes: Duke Health Raleigh region, unique WakeMed names (with a check).
+- Report: at David's request, Claude built a first version of both pages (**Market overview**, **Hospital comparison**) and reviewed them with screenshots in Desktop.
+- Interview guide: Phase 4 notes, report design choices, screen-share walkthrough, sharing options, model concepts. README written for interviewers.
+
+**In progress**
+- David is rebuilding both pages by hand to learn Power BI (`Page 1` with the Crystal Mint background; `Page 2` is empty).
+
+**Next steps**
+- Finish the hand-built pages on a new branch from `main`, then delete or keep Claude's draft pages.
+- Add screenshots of the final pages to the README.
+- Fill in the template's source in the interview guide.
+
+**Open questions**
+- Sync the slicers across pages, or keep them page by page?
+- Clean up CMS name casing ("Ecu Health", "Unc Hospitals") in SQL?
