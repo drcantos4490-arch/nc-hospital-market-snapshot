@@ -1,0 +1,129 @@
+/// Fact table. One row per hospital x DRG, Medicare inpatient data year 2024. CMS hides cells with fewer than 11 discharges.
+table 'Inpatient DRG'
+	lineageTag: aad5d8d2-9335-476a-ab96-0916e0af4e8c
+
+	/// Medicare inpatient discharges (stays), 2024. CMS hides hospital x DRG cells under 11 discharges, so totals undercount slightly.
+	measure 'Total Discharges' = SUM ( 'Inpatient DRG'[Discharges] )
+		formatString: #,0
+		lineageTag: 3557f312-6ee7-49ea-bee4-dcdeef440ee0
+
+	/// Total Medicare payments in dollars, 2024 (discharges x CMS average Medicare payment).
+	measure 'Total Medicare Payment' = SUM ( 'Inpatient DRG'[Medicare Payment] )
+		formatString: \$#,0
+		lineageTag: dee1dcb3-4d69-4f46-8433-b307cc6435bd
+
+	/// Average Medicare payment per discharge, weighted by discharges (total payment / total discharges), so busy DRGs count more than rare ones.
+	measure 'Avg Medicare Payment' = DIVIDE ( [Total Medicare Payment], [Total Discharges] )
+		formatString: \$#,0
+		lineageTag: ed9071bb-132e-4fcf-a68c-d0fc67a854ef
+
+	/// Market share: discharges in the current selection divided by discharges at all NC hospitals. Hospital filters (name, region, type, UNC) are removed from the denominator; DRG filters are kept.
+	measure 'Share of NC Discharges' =
+			DIVIDE (
+			    [Total Discharges],
+			    CALCULATE ( [Total Discharges], REMOVEFILTERS ( 'Hospital' ) )
+			)
+		formatString: 0.0%
+		lineageTag: 6b647236-87fb-470e-a3bf-620b87b89d2b
+
+	/// Of the discharges in the current selection (region, DRG, hospital type), the share at UNC Health hospitals (owned or managed).
+	measure 'UNC Health Share' =
+			DIVIDE (
+			    CALCULATE ( [Total Discharges], KEEPFILTERS ( 'Hospital'[Is UNC Health] = TRUE () ) ),
+			    [Total Discharges]
+			)
+		formatString: 0.0%
+		lineageTag: f8bd44c3-1148-4eb2-b2ba-75c5298c94d7
+
+	/// Hospitals with at least one reported DRG in the current selection.
+	measure 'Hospital Count' = DISTINCTCOUNT ( 'Inpatient DRG'[CCN] )
+		formatString: #,0
+		lineageTag: d0094f17-a1cb-4f3d-a58e-a7e877510d24
+
+	column CCN
+		dataType: string
+		isHidden
+		lineageTag: 484a9598-5d73-4be6-a9ee-171d579fddbc
+		summarizeBy: none
+		sourceColumn: ccn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DRG Code'
+		dataType: string
+		isHidden
+		lineageTag: 66f79e86-39ce-406c-ba74-365dc71579d9
+		summarizeBy: none
+		sourceColumn: drg_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Medicare inpatient discharges for this hospital and DRG, 2024. Use the Total Discharges measure.
+	column Discharges
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 803a0bf2-9358-487a-835a-56f7fae9e244
+		summarizeBy: none
+		sourceColumn: total_discharges
+
+		annotation SummarizationSetBy = Automatic
+
+	/// CMS average per discharge. An average: never sum it.
+	column 'CMS Avg Submitted Charge'
+		dataType: double
+		isHidden
+		lineageTag: e155f4d1-4ebb-416f-b8cc-3ec4e2f8a150
+		summarizeBy: none
+		sourceColumn: avg_submitted_charge
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// CMS average per discharge. An average: never sum it.
+	column 'CMS Avg Total Payment'
+		dataType: double
+		isHidden
+		lineageTag: dc7df643-37cd-46f4-b4cd-acb4a5f0075a
+		summarizeBy: none
+		sourceColumn: avg_total_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// CMS average per discharge. An average: never sum it; use the Avg Medicare Payment measure.
+	column 'CMS Avg Medicare Payment'
+		dataType: double
+		isHidden
+		lineageTag: 32a16f11-6f35-4a05-a695-87a14a4556db
+		summarizeBy: none
+		sourceColumn: avg_medicare_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Discharges x CMS average Medicare payment, computed in SQL. Use the Total Medicare Payment measure.
+	column 'Medicare Payment'
+		dataType: double
+		isHidden
+		lineageTag: 406f330d-549b-4760-ab05-f9c46c55f6a4
+		summarizeBy: none
+		sourceColumn: total_medicare_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_inpatient_drg = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(MartsFolder & "fact_inpatient_drg.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

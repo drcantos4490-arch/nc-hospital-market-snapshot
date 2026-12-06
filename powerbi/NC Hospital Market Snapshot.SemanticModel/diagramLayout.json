@@ -10,23 +10,10 @@
       "nodes": [
         {
           "location": {
-            "x": 0,
-            "y": 180
-          },
-          "nodeIndex": "dim_hospital",
-          "nodeLineageTag": "5b29a8eb-d1d7-4db2-a202-08c2cbab0828",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 283,
             "y": 0
           },
-          "nodeIndex": "dim_drg",
+          "nodeIndex": "DRG",
           "nodeLineageTag": "66f89cdb-9ff1-4d30-bf3f-2d881a25d7b6",
           "size": {
             "height": 128,
@@ -36,10 +23,23 @@
         },
         {
           "location": {
-            "x": 610,
-            "y": 144
+            "x": 0,
+            "y": 180
           },
-          "nodeIndex": "fact_inpatient_drg",
+          "nodeIndex": "Hospital",
+          "nodeLineageTag": "5b29a8eb-d1d7-4db2-a202-08c2cbab0828",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 462,
+            "y": 187
+          },
+          "nodeIndex": "Inpatient DRG",
           "nodeLineageTag": "aad5d8d2-9335-476a-ab96-0916e0af4e8c",
           "size": {
             "height": 248,

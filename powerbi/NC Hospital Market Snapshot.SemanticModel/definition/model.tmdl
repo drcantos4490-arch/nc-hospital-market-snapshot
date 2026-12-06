@@ -11,11 +11,11 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_QueryOrder = ["dim_hospital","dim_drg","fact_inpatient_drg"]
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
-ref table dim_hospital
-ref table dim_drg
-ref table fact_inpatient_drg
+ref table Hospital
+ref table DRG
+ref table 'Inpatient DRG'
 
 ref cultureInfo en-US
 

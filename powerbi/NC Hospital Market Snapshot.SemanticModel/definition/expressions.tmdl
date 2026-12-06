@@ -1,0 +1,4 @@
+/// Folder holding the Parquet files exported by the pipeline (run_pipeline.py). Change this one value if the repo is cloned to a different folder.
+expression MartsFolder = "C:\Users\drcan\Projects\nc-hospital-market-snapshot\data\marts\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0974d89d-4e03-4cc4-a356-069b46bd673a
+

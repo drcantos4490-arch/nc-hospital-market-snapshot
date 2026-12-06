@@ -36,11 +36,11 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 
 | Measure | DAX | Format | What it means |
 |---|---|---|---|
-| Total Discharges | `SUM('Inpatient DRG'[Total Discharges])` | 0,0 | Medicare inpatient stays |
-| Total Medicare Payment | `SUM('Inpatient DRG'[Total Medicare Payment])` | $0,0 | What Medicare paid in total |
+| Total Discharges | `SUM('Inpatient DRG'[Discharges])` | 0,0 | Medicare inpatient stays |
+| Total Medicare Payment | `SUM('Inpatient DRG'[Medicare Payment])` | $0,0 | What Medicare paid in total |
 | Avg Medicare Payment | `DIVIDE([Total Medicare Payment], [Total Discharges])` | $0,0 | Weighted average per stay (why we stored the total in Phase 3) |
 | Share of NC Discharges | `DIVIDE([Total Discharges], CALCULATE([Total Discharges], REMOVEFILTERS(Hospital)))` | 0.0% | This hospital's slice of all NC discharges **for the DRGs selected** = market share |
-| UNC Health Share | `DIVIDE(CALCULATE([Total Discharges], Hospital[Is UNC Health] = TRUE()), [Total Discharges])` | 0.0% | Of the discharges in the current selection (region, DRG, hospital type), the share at UNC Health hospitals |
+| UNC Health Share | `DIVIDE(CALCULATE([Total Discharges], KEEPFILTERS(Hospital[Is UNC Health] = TRUE())), [Total Discharges])` | 0.0% | Of the discharges in the current selection (region, DRG, hospital type), the share at UNC Health hospitals |
 | Hospital Count | `DISTINCTCOUNT('Inpatient DRG'[ccn])` | 0 | Hospitals with at least one reported DRG |
 
 `REMOVEFILTERS` inside `CALCULATE` is Microsoft's recommended way to compute a "% of total" denominator ([CALCULATE examples](https://learn.microsoft.com/dax/calculate-function-dax#examples), [REMOVEFILTERS](https://learn.microsoft.com/dax/removefilters-function-dax)).
@@ -87,7 +87,8 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 ## Decisions (approved by David, 2026-12-06)
 1. **Duke Health Raleigh (CCN 340073) region:** it isn't in the CMS hospital list, so it had no county and region "Unknown". Fixed in SQL with one documented override (county = WAKE → Triangle), since transformations belong in SQL.
 2. **Health system slicer:** add a text column `health_system_group` = "UNC Health" / "Other" to `dim_hospital`; it reads better in a slicer than TRUE/FALSE. A full system list (Atrium, Novant, Duke, ECU Health…) would need a new hand-built seed: a later extra, not now.
-3. **Friendly names:** rename tables and columns in Power BI ("Hospital Name" instead of `hospital_name`). The SQL and Parquet keep snake_case.
+3. **Friendly names:** rename tables and columns in Power BI ("Hospital Name" instead of `hospital_name`). The SQL and Parquet keep snake_case. Hidden fact columns became `Discharges`, `Medicare Payment` and `CMS Avg …`, because a measure can't share a name with a column in its table (`Total Discharges` is the measure).
+5. **`KEEPFILTERS` in UNC Health Share:** without it, a slicer set to "not UNC Health" would be overwritten and the measure would still show UNC's share. With it, that selection correctly shows blank.
 4. **Power BI MCP license:** still open. If the MCP asks to accept its EULA, Claude shows David the text and waits.
 
 ## Not in this phase
