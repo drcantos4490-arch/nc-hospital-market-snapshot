@@ -135,6 +135,20 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 - CMS gives an *average* payment per hospital × DRG. Averaging those averages would count a DRG with 11 patients the same as one with 900.
 - So the fact stores total payment (average × discharges), and the report divides total payment by total discharges.
 
+**PBIX vs. PBIP (two ways to save a Power BI file)**
+- PBIX: one binary file holding the model, the report and the imported data. Git sees it as a black box: it can tell the file changed, not *what* changed.
+- PBIP (Power BI Project): the same work saved as a folder of text files: a `.SemanticModel` folder (tables, relationships, measures), a `.Report` folder (pages, visuals) and a small `.pbip` file that opens them. The imported data stays in `cache.abf`, which `.gitignore` excludes, so only the definitions go to GitHub.
+- Excel version: PBIX is a sealed `.xlsx`; PBIP is like saving every tab and every formula as its own text file you can compare line by line.
+- Why I chose PBIP: Git shows a readable diff of every model change (a new measure is a few added lines), and the Power BI MCP can work on the files.
+- How I'd say it: "I saved the report as a Power BI Project instead of a PBIX, so the model lives in Git as text and every change is reviewable in a pull request."
+
+**TMDL (Tabular Model Definition Language)**
+- What: the text format PBIP uses for the semantic model: one `.tmdl` file per table, plus files for relationships and model settings. Readable, indented, YAML-like.
+- Example: a measure is just `measure 'Total Discharges' = SUM('Inpatient DRG'[Total Discharges])` with its format string on the next line.
+- SQL version: like keeping your `CREATE TABLE` and `CREATE VIEW` scripts in Git instead of only the database file.
+- The report side has its own text format, PBIR (JSON, one file per page and visual).
+- Source: [Power BI Desktop projects](https://learn.microsoft.com/power-bi/developer/projects/projects-overview), [semantic model folder / TMDL](https://learn.microsoft.com/power-bi/developer/projects/projects-dataset#tmdl-format).
+
 ## Glossary
 | Term | Analogy |
 |---|---|
@@ -183,6 +197,8 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | **Owned vs. managed hospital** | Owning the building vs. being hired to run it: a managed hospital keeps its own board and owner but UNC Health runs day-to-day operations under a management services agreement. |
 | **MSA (metro area)** | The federal government's official "city plus its commuter counties", like a hospital's primary service area drawn by the Census. |
 | **Critical access hospital** | A small rural hospital (25 beds or fewer) paid differently by Medicare, so it doesn't appear in this inpatient dataset. |
+| **PBIX vs. PBIP** | A sealed binder vs. the same binder with every page as a separate document in a shared folder, so you can see which page changed. |
+| **TMDL** | The model's recipe written out in plain text: tables, relationships and measures you can read and compare. |
 
 ## Likely questions
 - Walk me through a SQL transform.
