@@ -42,6 +42,7 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 | Share of NC Discharges | `DIVIDE([Total Discharges], CALCULATE([Total Discharges], REMOVEFILTERS(Hospital)))` | 0.0% | This hospital's slice of all NC discharges **for the DRGs selected** = market share |
 | UNC Health Share | `DIVIDE(CALCULATE([Total Discharges], KEEPFILTERS(Hospital[Is UNC Health] = TRUE())), [Total Discharges])` | 0.0% | Of the discharges in the current selection (region, DRG, hospital type), the share at UNC Health hospitals |
 | Hospital Count | `DISTINCTCOUNT('Inpatient DRG'[ccn])` | 0 | Hospitals with at least one reported DRG |
+| Share of Region Discharges | `DIVIDE([Total Discharges], CALCULATE([Total Discharges], REMOVEFILTERS(Hospital), VALUES(Hospital[Region])))` | 0.0% | Market share **within the region** (added after page design review: "Duke has 28% of the Triangle") |
 
 `REMOVEFILTERS` inside `CALCULATE` is Microsoft's recommended way to compute a "% of total" denominator ([CALCULATE examples](https://learn.microsoft.com/dax/calculate-function-dax#examples), [REMOVEFILTERS](https://learn.microsoft.com/dax/removefilters-function-dax)).
 
@@ -89,6 +90,7 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 2. **Health system slicer:** add a text column `health_system_group` = "UNC Health" / "Other" to `dim_hospital`; it reads better in a slicer than TRUE/FALSE. A full system list (Atrium, Novant, Duke, ECU Health…) would need a new hand-built seed: a later extra, not now.
 3. **Friendly names:** rename tables and columns in Power BI ("Hospital Name" instead of `hospital_name`). The SQL and Parquet keep snake_case. Hidden fact columns became `Discharges`, `Medicare Payment` and `CMS Avg …`, because a measure can't share a name with a column in its table (`Total Discharges` is the measure).
 5. **`KEEPFILTERS` in UNC Health Share:** without it, a slicer set to "not UNC Health" would be overwritten and the measure would still show UNC's share. With it, that selection correctly shows blank.
+6. **Unique hospital names (found during page design):** WakeMed Raleigh and WakeMed Cary were both "Wakemed", so a visual by name merged them into one bar. Fixed in `01_dim_hospital.sql` (add the city when a name repeats) and guarded by a new duplicate-name test in check 01, which failed before the fix and passes after.
 4. **Power BI MCP license:** still open. If the MCP asks to accept its EULA, Claude shows David the text and waits.
 
 ## Not in this phase

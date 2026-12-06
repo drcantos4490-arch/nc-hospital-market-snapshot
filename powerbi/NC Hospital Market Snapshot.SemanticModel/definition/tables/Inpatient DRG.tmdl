@@ -40,6 +40,19 @@ table 'Inpatient DRG'
 		formatString: #,0
 		lineageTag: d0094f17-a1cb-4f3d-a58e-a7e877510d24
 
+	/// Market share within the region: discharges in the current selection divided by all discharges in the same region(s) (Charlotte metro, Triangle, Rest of NC). Hospital filters are removed except Region; DRG filters are kept. With no region selected, each hospital is compared to its own region.
+	measure 'Share of Region Discharges' =
+			DIVIDE (
+			    [Total Discharges],
+			    CALCULATE (
+			        [Total Discharges],
+			        REMOVEFILTERS ( 'Hospital' ),
+			        VALUES ( 'Hospital'[Region] )
+			    )
+			)
+		formatString: 0.0%
+		lineageTag: da7878db-374b-4673-ae6c-ac364def8c33
+
 	column CCN
 		dataType: string
 		isHidden
