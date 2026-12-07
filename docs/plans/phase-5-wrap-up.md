@@ -19,7 +19,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 | 4 | Report PDF | Claude's draft pages exist; David's rebuild started | David's hand-built pages, then export |
 | 5 | Alignment | Not checked | One fact sheet, every document checked against it |
 | 6 | Interview guide | Phases 1–4 written | 60-second summary, DRAFT answers rewritten by David, a study section |
-| 7 | Elevator speech | Not started | David's friend's example to model it on |
+| 7 | Elevator speech | Drafted in the interview guide (full and 30-second versions) | David checks the flagged facts and rewrites it in his own words |
 
 **From the job posting:** the application wants **one combined PDF** with the cover letter (addressed to the "AIP Selection Committee"), resume and unofficial transcript, uploaded in the resume field. So items 2 and 3 end as separate PDFs *and* one combined application PDF.
 

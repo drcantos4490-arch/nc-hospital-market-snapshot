@@ -4,6 +4,37 @@
 **DRAFT** (rewrite in my own words, then say it out loud until it takes under a minute):
 "I wanted to practice the kind of question a health system strategy team asks: who has the market, and where do we fit? So I built an end-to-end project on public CMS Medicare data for North Carolina hospitals. Python pulls the data, a DuckDB warehouse stores it, SQL cleans it and builds a star schema with seven automated quality checks, and Power BI turns it into a two-page report. The main findings: UNC Health handles 15.6% of the state's Medicare inpatient discharges, and 39.5% in the Triangle, more than Duke, but it has no hospital in the Charlotte metro. And 81% of its volume is at 4- or 5-star hospitals, compared with 51% for everyone else. CMS has no health-system field, so I built the UNC Health hospital list myself from its annual report. I worked with an AI coding agent: I made the business and design decisions and approved every step, and it wrote most of the code."
 
+## Tell me about yourself (elevator speech)
+**DRAFT.** This is about me, not the project; it ends by leading into the project. Rewrite anything that doesn't sound like me, and check every fact flagged below. About 2 minutes out loud. The short version is for when time is tight.
+
+**Full version (about 2 minutes)**
+
+I'm a finance-trained analyst who's always cared less about the numbers themselves and more about the decision they lead to.
+
+I actually started college as a nursing major, because I wanted to work in healthcare. A few sponge baths at a nursing home taught me two things: I have enormous respect for nurses, and I'm not meant to be one. I graduated in finance instead, but I never really let go of healthcare.
+
+My first real taste of analytics was an internship at Specialty Products & Insulation. I was handed about $4 million in contract labor spending across the U.S. and Canada, spread across three systems: the ERP, the general ledger and accounts payable. I reconciled them, built an accrual process so leaders could see the spending, and presented what I found to executives. They used it to support converting contract workers to full-time employees, which leadership estimated would cut labor costs by about 24%. That's when I realized the part I like most is the moment the numbers turn into a decision.
+
+At Rack Room Shoes I did the same thing on the sales side, comparing Prime Day results year over year so the Marketplace team could plan promotions and budgets. Then I spent a school year in Spain teaching English to primary school kids, which taught me a lot about explaining things simply.
+
+My brother, a developer at UNC Health, is the one who showed me that data could be my way back into healthcare, so I started my master's in data science and business analytics at UNC Charlotte. To test whether I'd like this kind of work, I built a project on public Medicare data for North Carolina hospitals: a SQL pipeline and a Power BI report on who handles the inpatient volume and how it lines up with quality ratings. It surfaced things like UNC Health holding almost 40% of the Triangle but having no hospital in the Charlotte metro, which is exactly the kind of question a strategy team asks.
+
+So Strategy Analytics feels like the natural next step. I bring a finance foundation and a habit of turning messy data into recommendations leaders can act on, and I'm excited to apply that to healthcare while I keep growing my Power BI and Python skills.
+
+**Short version (about 30 seconds)**
+
+I'm a finance-trained analyst working on my master's in data science at UNC Charlotte. I started college in nursing, realized I wasn't meant to be a nurse, but kept wanting to work in healthcare. In my internships at SPI and Rack Room Shoes I turned messy spending and sales data into recommendations leaders acted on, including one that supported converting contractors to full-time employees. Recently I built a project on Medicare data for North Carolina hospitals, and that confirmed it: I want to do strategy analytics in healthcare, and UNC Health is where I'd most like to do it.
+
+**Check before using**
+- "I graduated in finance instead": did you switch majors at App State or change schools? Say it the way it happened.
+- "spread across three systems": your resume says you cross-referenced them. If they actually disagreed and you found mismatches, say that; it's a stronger story.
+- "taught me a lot about explaining things simply": keep it only if it's true for you; otherwise say what Spain did teach you.
+
+**Delivery tips**
+- The nursing line is the hook. Let it land, and smile.
+- Slow down on the SPI result (24%) and the 40% Triangle finding; those are what people remember.
+- End on the role, then stop. Let them pick what to ask next, usually the project, which you've practiced.
+
 ## Study sheet
 ### Numbers to know (2024 Medicare inpatient data)
 | Fact | Number |
