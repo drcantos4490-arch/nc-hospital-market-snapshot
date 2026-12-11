@@ -347,6 +347,24 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 | Share of Region Discharges | This hospital's share of its own region | `SUM(x) / SUM(x) OVER (PARTITION BY region)` |
 | UNC Health Share | UNC Health's share of whatever is selected | `SUM(CASE WHEN is_unc THEN x END) / SUM(x)`, like `SUMIFS / SUM` in Excel |
 
+**Why 78 hospitals and not 122?**
+- Two different lists. The **Hospital** table is basically the phone book: all 121 NC hospitals in CMS's hospital list, plus Duke Health Raleigh, which bills Medicare but somehow isn't in that list. That's 122.
+- The **Inpatient DRG** table only has hospitals that actually billed Medicare for inpatient stays in this file. That's 78.
+- So who's missing? Mostly hospitals Medicare pays a different way, or doesn't pay at all:
+
+| Hospital type | In the list | Have inpatient data | What's going on |
+|---|---|---|---|
+| Acute care | 80 | 77 | 3 have no rows, probably because every DRG they had was under 11 stays, and CMS hides those |
+| Critical access | 20 | 0 | Small rural hospitals; Medicare pays them differently, so they're not in this file |
+| Psychiatric | 15 | 0 | Different Medicare payment system |
+| VA | 4 | 0 | Paid by the VA, not Medicare |
+| Military (DoD) | 2 | 0 | Not Medicare either |
+| Duke Health Raleigh | 1 | 1 | In the inpatient file, just not in the hospital list |
+
+- **Hospital Count = 78** really means "hospitals that billed Medicare for inpatient stays in whatever's filtered."
+- The other 44 still sit in the Hospital table, they just have blank numbers. Power BI hides rows where every measure is blank, so they never show up in the charts.
+- How I'd say it: "This file only covers hospitals paid under Medicare's main inpatient system. Critical access, psych, VA and military hospitals get paid differently, so 78 of North Carolina's 122 hospitals show up."
+
 **Import mode**
 - Power BI copies the data from the Parquet files into its own compressed in-memory store when you hit Refresh. Visuals then query that copy, which is very fast.
 - Excel version: like pasting values from another workbook instead of keeping live links; you refresh to pull the latest.
