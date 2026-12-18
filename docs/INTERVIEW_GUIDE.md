@@ -289,6 +289,31 @@ Git (local vs. remote, branches, PRs), source control, VS Code, working with an 
 - Fact table = one row per event with the numbers (`fact_inpatient_drg`: discharges and payments). Dimensions = the descriptions you filter by (`dim_hospital`, `dim_drg`).
 - Grain = what one row means. Fact grain: one hospital × one DRG for 2024. Stating it prevents double counting.
 
+**Granularity of every dataset (what one row means)**
+
+Think of grain as "what's one line on the receipt?" If you don't know it, you'll end up adding things twice.
+
+| Dataset | One row = | Rows | Key (unique) | Where it comes from |
+|---|---|---|---|---|
+| CMS Hospital General Information (raw → `stg_hospital`) | one NC hospital in CMS's hospital list | 121 | CCN | CMS Provider Data Catalog |
+| CMS Medicare Inpatient by Provider and Service (raw → `stg_inpatient_drg`) | one hospital × one DRG, for 2024 | 4,459 | CCN + DRG code | data.cms.gov |
+| UNC Health seed (`seeds/unc_health_hospitals.csv`) | one UNC Health hospital | 16 | CCN | built by hand |
+| County → region seed (`seeds/county_region.csv`) | one county that belongs to a named region | 14 (8 Charlotte metro, 6 Triangle) | county | built by hand; any county not listed = "Rest of NC" |
+| **`dim_hospital`** (Power BI: **Hospital**) | one NC hospital | 122 | CCN | CMS list (121) + Duke Health Raleigh, which is only in the inpatient file |
+| **`dim_drg`** (Power BI: **DRG**) | one DRG (condition / procedure group) | 354 | DRG code | every DRG that shows up in NC's 2024 data, not all ~750 MS-DRGs |
+| **`fact_inpatient_drg`** (Power BI: **Inpatient DRG**) | one hospital × one DRG, for 2024 | 4,459 | CCN + DRG code | the inpatient file, cleaned |
+
+What's **not** in the data (people ask):
+- **No patient rows.** CMS only publishes totals per hospital × DRG. You can't see a single stay, a patient's age, or a date.
+- **No months or years.** One year (2024), so no trends and no date table.
+- **Pairs with fewer than 11 stays are missing**, because CMS hides small counts for privacy. So the totals undercount a little.
+- **Averages come pre-made.** CMS gives `avg_medicare_payment` per row. That's why our Avg Medicare Payment measure is total ÷ total, not an average of averages.
+
+How the grains fit together:
+- The fact table is the most detailed. Both dimensions are one row per thing, so each fact row matches exactly one hospital and one DRG. That's why the relationships are one-to-many and filters flow from dimension → fact.
+- The seeds get folded into `dim_hospital` (UNC Health flag, region), so they don't show up as separate tables in Power BI.
+- How I'd say it: "The fact table is hospital by DRG for 2024, one row per pair, about 4,500 rows. The hospital dimension is one row per hospital and the DRG dimension is one row per DRG. There's no patient-level or monthly data, CMS only publishes the totals."
+
 **Data quality checks**
 - Each check is a SQL query that returns the rows that break a rule; zero rows = pass.
 - Examples: no duplicate keys, totals match the raw data (149,256 discharges), every fact row has a matching hospital and DRG, every seed CCN really exists.
