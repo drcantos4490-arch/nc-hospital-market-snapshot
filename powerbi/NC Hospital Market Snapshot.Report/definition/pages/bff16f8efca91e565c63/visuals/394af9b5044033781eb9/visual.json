@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "394af9b5044033781eb9",
   "position": {
     "x": 24,
     "y": 225,
-    "z": 5,
+    "z": 5000,
     "height": 787,
     "width": 1000,
-    "tabOrder": 5
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "barChart",
@@ -538,8 +538,87 @@
               }
             }
           ]
+        }
+      },
+      {
+        "name": "2e7b9faa135d3c043504",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Hospital"
+              }
+            },
+            "Property": "Health System Group"
+          }
         },
-        "howCreated": "User"
+        "type": "Categorical",
+        "isHiddenInViewMode": true
+      },
+      {
+        "name": "9e863f2163765d6c0350",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Share of NC Discharges"
+          }
+        },
+        "type": "Advanced",
+        "isHiddenInViewMode": true
+      },
+      {
+        "name": "32cd0c32b455cd73753b",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Hospital"
+                  }
+                },
+                "Property": "Star Rating"
+              }
+            },
+            "Function": 1
+          }
+        },
+        "type": "Advanced",
+        "isHiddenInViewMode": true
+      },
+      {
+        "name": "e6a01c14304eca40ad21",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Avg Medicare Payment"
+          }
+        },
+        "type": "Advanced",
+        "isHiddenInViewMode": true
+      },
+      {
+        "name": "675d1d030c87d40ad686",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Total Discharges"
+          }
+        },
+        "type": "Advanced",
+        "isHiddenInViewMode": true
       }
     ]
   }

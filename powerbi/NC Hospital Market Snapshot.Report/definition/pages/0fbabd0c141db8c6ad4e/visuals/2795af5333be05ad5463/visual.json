@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "2795af5333be05ad5463",
   "position": {
-    "x": 1676,
-    "y": 12,
-    "width": 220,
-    "height": 80,
+    "x": 1572.6916304730603,
+    "y": 10.818171146848222,
     "z": 4000,
+    "height": 79.784012208005635,
+    "width": 323.19286301209064,
     "tabOrder": 4000
   },
   "visual": {
@@ -23,17 +23,68 @@
                       "Entity": "DRG"
                     }
                   },
+                  "Property": "DRG Code"
+                }
+              },
+              "queryRef": "DRG.DRG Code",
+              "nativeQueryRef": "DRG Code",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DRG"
+                    }
+                  },
                   "Property": "DRG Description"
                 }
               },
               "queryRef": "DRG.DRG Description",
               "nativeQueryRef": "DRG Description",
-              "active": true
+              "active": false
             }
           ]
         }
       }
     },
+    "expansionStates": [
+      {
+        "roles": [
+          "Values"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "DRG.DRG Code"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DRG"
+                    }
+                  },
+                  "Property": "DRG Code"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "DRG.DRG Description"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
     "objects": {
       "data": [
         {
@@ -80,6 +131,19 @@
             }
           }
         }
+      ],
+      "items": [
+        {
+          "properties": {
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -111,6 +175,39 @@
               "expr": {
                 "Literal": {
                   "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.5.0/schema.json",
   "themeCollection": {
     "baseTheme": {
       "name": "Fluent2-CY26SU11",
@@ -55,6 +55,11 @@
       "name": "RegisteredResources",
       "type": "RegisteredResources",
       "items": [
+        {
+          "name": "Crystal_Mint_-_Template09111104743765686.svg",
+          "path": "Crystal_Mint_-_Template09111104743765686.svg",
+          "type": "Image"
+        },
         {
           "name": "Crystal_Mint_-_Template6182927861500248.svg",
           "path": "Crystal_Mint_-_Template6182927861500248.svg",

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "1f345d12c73255cd497f",
   "position": {
     "x": 24,
@@ -34,7 +34,7 @@
                     "value": "Medicare fee-for-service inpatient discharges at North Carolina hospitals. UNC Health is shown in blue.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "14px",
+                      "fontSize": "11pt",
                       "color": "#605e5c"
                     }
                   }
