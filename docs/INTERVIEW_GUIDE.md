@@ -178,6 +178,22 @@ Ingest → Store → Transform → Serve
 **Likely question:** "Walk me through your dashboard."
 **DRAFT:** See the screen-share walkthrough below. Start with the question, then the four headline numbers, then one finding per visual, and end with the caveats in the footnote.
 
+### Phase 5: Wrap-up
+**Built**
+- Final report pages, a PDF of the report, README screenshots, this study guide, and an aligned resume and cover letter.
+
+**Decisions**
+- One fact sheet for every number, so the README, report, resume and cover letter can't disagree.
+- Say "149K discharges at 78 hospitals", not 122: 122 is the full hospital list, and only 78 have inpatient data.
+- Share a PDF and screenshots instead of a live link, so anyone can open the report without a Power BI account.
+
+**Me vs. the agent**
+- Me: defined what "finished" means, finished the report pages, exported the report PDF, reviewed the resume and cover letter.
+- Agent: drafted the README, this guide and the project wording in the resume and cover letter, checked every number against the fact sheet, and exported the resume and cover letter PDFs.
+
+**Likely question:** "How do you know your numbers are right?"
+**DRAFT:** I checked them at each step. SQL checks stop the pipeline if totals don't match the raw CMS file, if keys repeat, or if a row has no matching hospital. Every Power BI measure was compared with the same number computed in SQL. Then one fact sheet was used to check the README, report, resume and cover letter.
+
 ## Report design choices
 
 ### The question the report answers

@@ -14,11 +14,11 @@ Finish the project so it can go into an application and an interview. "Done" mea
 | # | Item | Status | What's missing |
 |---|---|---|---|
 | 1 | README | Done, with screenshots of the final pages | Nothing |
-| 2 | Resume | Project section updated (`private/`, Word) | Remove the two yellow highlights, final read, export PDF |
-| 3 | Cover letter | Project sentence and finding added (`private/`, Word) | Read aloud, check the "owned by the state" wording, update the date, export PDF |
+| 2 | Resume | Done: one-page PDF in `private/` | Nothing |
+| 3 | Cover letter | Done: one-page PDF in `private/`, dated December 19, 2026; "owned by the state" matches UNC Health's own program text | Update the date if sent later |
 | 4 | Report PDF | Done: `docs/NC_Hospital_Market_Snapshot.pdf`, linked from the README | Nothing |
-| 5 | Alignment | Checked once against the fact sheet; final report pages match | Re-check after the last edits |
-| 6 | Interview guide | Phases 1–4, 60-second summary, study sheet and dataset grain written | David rewrites the DRAFT answers and fills in the template source |
+| 5 | Alignment | Done: README, report PDF, resume and cover letter match the fact sheet | Nothing |
+| 6 | Interview guide | Phases 1–5, 60-second summary, study sheet and dataset grain written | David rewrites the DRAFT answers and fills in the template source |
 | 7 | Elevator speech | Drafted in the interview guide (full and 30-second versions) | David checks the flagged facts and rewrites it in his own words |
 
 **From the job posting:** the application wants **one combined PDF** with the cover letter (addressed to the "AIP Selection Committee"), resume and unofficial transcript, uploaded in the resume field. So items 2 and 3 end as separate PDFs *and* one combined application PDF.
@@ -75,7 +75,8 @@ Finish the project so it can go into an application and an interview. "Done" mea
 - Final report pages committed, and screenshots added to the README (steps 1 and 4).
 - Report exported to PDF by David, checked against the fact sheet (step 3).
 - Cover letter and resume project text, fact sheet, interview guide study sheet and elevator speech drafted (parts of steps 5, 7 and 9).
+- Resume and cover letter exported to PDF and combined into one file, without the transcript (steps 6 and 8). David adds the transcript himself.
 
 **Next step**
-- David: remove the resume highlights, final read of the resume and cover letter, provide the unofficial transcript, rewrite the DRAFT answers.
-- Claude: export the resume and cover letter to PDF, combine the application PDF, final alignment check, Phase 5 interview guide notes, PR.
+- David: add the transcript to the application PDF, rewrite the DRAFT answers, fill in the template source.
+- PR for this branch; David merges.
