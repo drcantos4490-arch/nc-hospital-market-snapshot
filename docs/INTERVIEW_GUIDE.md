@@ -172,7 +172,7 @@ Ingest → Store → Transform → Serve
 - PBIP instead of PBIX: the model and pages are text files, so Git shows exactly what changed.
 
 **Me vs. the agent**
-- Me: chose the question and the story for both pages, approved the plan and every design choice, accepted the Power BI MCP license terms, decided on the WakeMed fix and the extra measure, picked the page background template, and am rebuilding both pages by hand in Power BI Desktop to learn the tool.
+- Me: chose the question and the story for both pages, approved the plan and every design choice, accepted the Power BI MCP license terms, decided on the WakeMed fix and the extra measure, picked the page background template, practiced rebuilding the visuals by hand in Power BI Desktop, and finished both pages (formatting, colors, slicers, layout). The final Hospital comparison page is Claude's first version with my edits, not a from-scratch rebuild.
 - Agent: built the model through the Power BI MCP (relationships, measures, formats), checked every measure against DuckDB, wrote the SQL fixes, checked the Microsoft docs, and built the first version of both pages as PBIR files, then checked them with screenshots in Desktop and fixed what looked wrong (cut-off columns, rounded numbers, colors, an overstated title).
 
 **Likely question:** "Walk me through your dashboard."
@@ -226,7 +226,7 @@ Ingest → Store → Transform → Serve
 
 ### Theme and template
 - **Theme:** Fluent 2, Power BI's default base theme for new reports. It gives a 1920×1080 canvas, a gray background, rounded corners, consistent fonts and subtitles on every visual. I kept the default rather than a custom theme so all formatting is consistent and easy to explain. ([Microsoft Learn: Visual defaults, Fluent 2](https://learn.microsoft.com/power-bi/create-reports/power-bi-reports-visual-defaults#fluent-2))
-- **Template:** a page background image ("Crystal Mint") that I added to Page 1: a soft gradient from white in the middle to light blue and mint at the edges. It's set to **Fit**, so it scales to the page and exports to PDF without distortion. Calm blue/mint suits healthcare and doesn't compete with the UNC Health blue in the charts. _Source of the template: ___ (fill in where I got it)._
+- **Template:** a page background image ("Crystal Mint") that I added to both pages: a soft gradient from white in the middle to light blue and mint at the edges. It scales to the page (**Fit** on page 1, **Fill** on page 2) and exports to PDF without distortion. Calm blue/mint suits healthcare and doesn't compete with the UNC Health blue in the charts. _Source of the template: ___ (fill in where I got it)._
 - A theme and a template are different: the theme controls how every visual looks (fonts, colors, padding); the background is just a picture behind the visuals.
 
 ### Sharing the report
@@ -477,7 +477,7 @@ How the grains fit together:
 **DRAFT:** I'd open `01_dim_hospital.sql`. It builds the hospital table in steps, one CTE each: start from the cleaned CMS hospital list, add the one hospital that's only in the inpatient data (Duke Health Raleigh), fix its county with a documented override, join my UNC Health seed to flag members, join the county-to-region seed, and add the city when two hospitals share a name, like the two WakeMeds. Each CTE does one job, so you can read it top to bottom, and a check afterwards makes sure every key is unique.
 
 **"What did the agent do, and what did you do?"**
-**DRAFT:** I set the rules and made the decisions; the agent did most of the typing. I chose the question, wrote the rules file it follows, approved a written plan before each phase, made the definition calls (which hospitals count as UNC Health, how regions are drawn), researched UNC Health's hospitals myself and built those seed files, chose the report's story and design, and merged every pull request. The agent wrote most of the Python and SQL and the first version of the report pages, and I rebuilt the pages myself. I can explain every file, and the interview guide records who did what in each phase.
+**DRAFT:** I set the rules and made the decisions; the agent did most of the typing. I chose the question, wrote the rules file it follows, approved a written plan before each phase, made the definition calls (which hospitals count as UNC Health, how regions are drawn), researched UNC Health's hospitals myself and built those seed files, chose the report's story and design, and merged every pull request. The agent wrote most of the Python and SQL and the first version of the report pages. I practiced rebuilding the visuals by hand, then reworked the pages into the final version. I can explain every file, and the interview guide records who did what in each phase.
 
 **"What went wrong, and how did you fix it?"**
 **DRAFT:** Two examples. The CMS inpatient API went down mid-project, so I switched to the CSV that CMS publishes and checked the row counts matched exactly. And while designing the report, the two WakeMed hospitals showed up as one bar because both were named "Wakemed". I fixed the names in SQL and added a check that fails if any two hospitals share a name, so it can't happen again silently.

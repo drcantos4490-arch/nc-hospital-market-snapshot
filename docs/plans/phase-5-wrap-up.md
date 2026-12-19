@@ -1,7 +1,7 @@
 # Phase 5: Wrap-up
 
 ## Goal
-Finish the project so it can go into an application and an interview. "Done" means six things, as David defined them:
+Finish the project so it can go into an application and an interview. "Done" means seven things, as David defined them:
 1. A polished GitHub README
 2. A polished PDF resume
 3. A polished PDF cover letter
@@ -10,15 +10,15 @@ Finish the project so it can go into an application and an interview. "Done" mea
 6. A thorough interview guide to study from and explain the project
 7. An elevator speech for "Tell me about yourself", in the interview guide (modeled on one a friend wrote that David likes)
 
-## Where each item stands (2026-12-06)
+## Where each item stands (2026-12-19)
 | # | Item | Status | What's missing |
 |---|---|---|---|
-| 1 | README | Written and merged | Screenshots of the final report pages |
+| 1 | README | Done, with screenshots of the final pages | Nothing |
 | 2 | Resume | Project section updated (`private/`, Word) | Remove the two yellow highlights, final read, export PDF |
-| 3 | Cover letter | Drafted (`private/`, Word) | Still says the project is "currently building"; no finding; check the UNC Health facts; update the date |
-| 4 | Report PDF | Claude's draft pages exist; David's rebuild started | David's hand-built pages, then export |
-| 5 | Alignment | Not checked | One fact sheet, every document checked against it |
-| 6 | Interview guide | Phases 1–4 written | 60-second summary, DRAFT answers rewritten by David, a study section |
+| 3 | Cover letter | Project sentence and finding added (`private/`, Word) | Read aloud, check the "owned by the state" wording, update the date, export PDF |
+| 4 | Report PDF | Both pages final | David exports the PDF |
+| 5 | Alignment | Checked once against the fact sheet; final report pages match | Re-check after the last edits |
+| 6 | Interview guide | Phases 1–4, 60-second summary, study sheet and dataset grain written | David rewrites the DRAFT answers and fills in the template source |
 | 7 | Elevator speech | Drafted in the interview guide (full and 30-second versions) | David checks the flagged facts and rewrites it in his own words |
 
 **From the job posting:** the application wants **one combined PDF** with the cover letter (addressed to the "AIP Selection Committee"), resume and unofficial transcript, uploaded in the resume field. So items 2 and 3 end as separate PDFs *and* one combined application PDF.
@@ -58,7 +58,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 - `private/` (resume, cover letter, PDFs). Never committed.
 
 ## How we'll know it worked
-- All six items exist and every number in them matches the fact sheet.
+- All seven items exist and every number in them matches the fact sheet.
 - The application PDF opens as one file: cover letter, resume, transcript.
 - David can give the 60-second summary and the 3-minute walkthrough without notes, and has rewritten every DRAFT answer.
 
@@ -67,5 +67,17 @@ Finish the project so it can go into an application and an interview. "Done" mea
 - Keeping one source of truth for numbers across several documents.
 
 ## Open questions
-- Keep Claude's draft pages in the `.pbip` (hidden) or delete them once David's pages are done? Hidden pages are left out of the PDF either way.
+- ~~Keep or delete the draft pages?~~ Decided: the report has only the two final pages.
 - Add a short project mention to the cover letter's second paragraph, or keep it to one sentence?
+
+## Status (2026-12-19)
+**Done**
+- Final report pages committed, and screenshots added to the README (steps 1 and 4).
+- Cover letter and resume project text, fact sheet, interview guide study sheet and elevator speech drafted (parts of steps 5, 7 and 9).
+
+**Next step**
+- David exports the report to PDF (step 3).
+
+**Then**
+- David: remove the resume highlights, final read of the resume and cover letter, provide the unofficial transcript, rewrite the DRAFT answers.
+- Claude: export the resume and cover letter to PDF, combine the application PDF, final alignment check, Phase 5 interview guide notes, PR.
