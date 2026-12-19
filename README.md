@@ -37,7 +37,7 @@ Two pages, each answering half of the question. Three dropdown filters (Region, 
 
 ![Hospital comparison page: star rating vs. discharges, star-rating mix by group, and a table of every hospital](docs/images/hospital-comparison.png)
 
-Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. The reasoning behind each visual is in the [interview guide](docs/INTERVIEW_GUIDE.md#report-design-choices).
+Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. The reasoning behind each visual is in the [interview guide](docs/INTERVIEW_GUIDE.md#report-design-choices). Page background: "Crystal Mint" by Bas from How to Power BI.
 
 ## How it works
 

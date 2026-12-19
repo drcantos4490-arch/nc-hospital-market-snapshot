@@ -108,8 +108,7 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 - Final pages: David practiced rebuilding the visuals by hand and finished both pages with the Crystal Mint background. Extra draft and practice pages are deleted. Committed on `phase-5-wrap-up`.
 - Screenshots of the final pages are in the README.
 
-**Carried into Phase 5**
-- Fill in the template's source in the interview guide.
+- Template source (Bas, How to Power BI) credited in the interview guide and README.
 
 **Open questions**
 - Sync the slicers across pages, or keep them page by page?

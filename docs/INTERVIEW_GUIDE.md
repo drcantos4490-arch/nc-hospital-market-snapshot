@@ -4,6 +4,52 @@
 **DRAFT** (rewrite in my own words, then say it out loud until it takes under a minute):
 "I wanted to practice the kind of question a health system strategy team asks: who has the market, and where do we fit? So I built an end-to-end project on public CMS Medicare data for North Carolina hospitals. Python pulls the data, a DuckDB warehouse stores it, SQL cleans it and builds a star schema with seven automated quality checks, and Power BI turns it into a two-page report. The main findings: UNC Health handles 15.6% of the state's Medicare inpatient discharges, and 39.5% in the Triangle, more than Duke, but it has no hospital in the Charlotte metro. And 81% of its volume is at 4- or 5-star hospitals, compared with 51% for everyone else. CMS has no health-system field, so I built the UNC Health hospital list myself from its annual report. I worked with an AI coding agent: I made the business and design decisions and approved every step, and it wrote most of the code."
 
+## The story this report tells
+**In one sentence:** UNC Health's Medicare inpatient business is a regional story: strong in the Triangle, absent from Charlotte, and mostly at highly rated hospitals.
+
+| Beat | What I say | Where to point |
+|---|---|---|
+| 1. The question | Who handles NC's Medicare inpatient care, and where does UNC Health fit? | Page 1 title |
+| 2. The headline | UNC Health has 15.6% of 149,256 discharges | Cards |
+| 3. The twist | That average hides geography: 39.5% of the Triangle, 11.9% of the rest of NC, and 0% of the Charlotte metro, which is about a fifth (20.5%) of the state's discharges | Region chart |
+| 4. Is it about conditions? | Mostly not for common ones: 15–17% on all of the top 10. Some cardiac DRGs are much lower (4.6% and 8.4%) | Condition table, DRG slicer |
+| 5. Is the volume at good hospitals? | 81% is at 4- or 5-star hospitals vs. 51% for everyone else. Rex and UNC Hospitals alone are almost half of UNC Health's volume, and both are 5-star | Page 2, star mix bar |
+| 6. So what? | It tells a strategy team where to look next. It doesn't tell them what to do | Close |
+
+**Why it's useful to a strategy team (the "so what")**
+- **Triangle:** how do we protect a lead over Duke (39.5% vs. 35.7%)?
+- **Charlotte:** is having no hospital there a deliberate choice or an opportunity?
+- **Cardiac:** are the low shares a service gap, a referral pattern, or just where the big heart programs are?
+- **Quality:** UNC Health also has a 1-star and a 2-star hospital. What could they learn from the 5-star ones?
+
+**Don't overclaim:** this is one year of traditional Medicare, not the whole market. The data shows *what* the shares are, not *why*.
+
+## Using AI responsibly: why this work can be trusted
+**Short answer. DRAFT:** "AI wrote most of the code, and I'm open about that. What makes it trustworthy is how it was checked. Every total ties back to the CMS file, automated checks block bad data, and I can explain every number and decision. The AI made it faster. The question, the definitions and the judgment calls were mine."
+
+| They might doubt... | My evidence | Show them |
+|---|---|---|
+| **Is it accurate?** | 149,256 discharges and $2.03 billion match the raw CMS file. Every Power BI measure was compared with the same number computed in SQL. | `sql/checks/04_totals_reconcile.sql` |
+| **Is it validated?** | 7 SQL checks run every time, and if one fails nothing is exported. We fed in bad data on purpose to prove the checks catch it. | `sql/checks/` |
+| **Is it valuable?** | It answers a real strategy question and ends with specific places to look next. | The story, above |
+| **Is there human judgment in it?** | CMS has no health-system field, so I researched which hospitals are UNC Health from its audited annual report. I also chose how regions are drawn. | `seeds/` |
+| **Can it be reproduced?** | Public data, one command rebuilds everything, and Git shows every change. | `run_pipeline.py`, commit history |
+| **Is it honest?** | The limits are printed on the report, and this guide says who did what in each phase. | Report footnote |
+
+**Mistakes that were caught (the strongest proof that someone was checking)**
+- Two WakeMed hospitals shared a name, so a chart merged them into one bar. Fixed in SQL, and a new check stops it from happening again.
+- Duke Health Raleigh is missing from CMS's hospital list. Dropping it would have made the Triangle numbers wrong.
+- A draft chart title claimed more than the data showed, so it was reworded.
+
+**On speed. DRAFT:** "Working with an agent, I had a working pipeline, data model and first report in about three days, then spent more time refining the report and learning the tool. My estimate is that building it the traditional way, with a data engineer and an analyst, would have taken weeks. The time I saved on typing code went into checking and understanding it."
+- "Weeks" is my estimate, not something I measured, so say "I estimate".
+- It's a portfolio project, not a production system: no scheduling, no user security, one year of data.
+
+**Follow-ups to expect**
+- *"So could anyone have done this with AI?"* **DRAFT:** "Anyone can get a chart out of AI. The hard part is knowing what to ask, noticing when a number is wrong, and deciding what counts as a UNC Health hospital. That part isn't automatic."
+- *"What if the AI is wrong?"* **DRAFT:** "I assume it will be sometimes. That's why totals are tied back to the source and the checks run every time, instead of trusting the code because it runs."
+- *"Can you explain this without the AI?"* Open `01_dim_hospital.sql` and walk through it one CTE at a time.
+
 ## Tell me about yourself (elevator speech)
 **DRAFT.** This is about me, not the project; it ends by leading into the project. Rewrite anything that doesn't sound like me, and check every fact flagged below. About 2 minutes out loud. The short version is for when time is tight.
 
@@ -201,6 +247,20 @@ Ingest → Store → Transform → Serve
 - Why a strategy team cares: market share by region and by condition shows where a system is strong, where competitors lead, and where there's room to grow. Pairing volume with quality shows whether the volume sits at well-rated hospitals.
 - Page 1 answers "who has the volume, and where does UNC Health fit?" Page 2 answers "does volume line up with quality, and how do UNC Health hospitals compare?"
 
+### Quick answers: "Why did you design it that way?"
+| Question | Answer |
+|---|---|
+| Why is the title at the top left? | People here read left to right, top to bottom, so that's where eyes land first. The title is the question, so it gets that spot. |
+| Why are the big numbers next? | Headline first, detail later. The page goes from title, to four numbers, to charts, to a detailed table. |
+| Why are the slicers at the top right? | Easy to find, but they don't compete with the title. They're in about the same place on both pages, so you only learn it once. |
+| Why slicers and not the Filters pane? | Viewers can see slicers on the page, including what's selected. The Filters pane is tucked away. |
+| Why use a template? | A clean, finished look without spending time drawing backgrounds, so my time went into the data and the story. |
+| Why blue and gray? | Blue means UNC Health. Gray means "for comparison". Your eye goes to blue first. |
+| Why only two pages? | Two questions, two pages: who has the volume, and how does it line up with quality. |
+| Why no pie charts or map? | Bar lengths are easier to compare than pie slices. With only three regions, a bar chart answers the question faster than a map. |
+
+Microsoft's own report tips back up the layout: put the most important information at the top, show more detail as people read on, and make key numbers the biggest. ([Report design tips](https://learn.microsoft.com/power-bi/create-reports/desktop-tips-and-tricks-for-creating-reports))
+
 ### Screen-share walkthrough (about 3 minutes, Power BI Desktop open)
 1. **The question** (page 1 title): "I wanted to know who handles NC's Medicare inpatient volume and where UNC Health fits."
 2. **Headline numbers:** 149,256 Medicare discharges, $2.03 billion in Medicare payments, 78 hospitals with data, UNC Health at **15.6%**.
@@ -229,8 +289,12 @@ Ingest → Store → Transform → Serve
 - Visual titles say what the chart shows; subtitles say how to read it or give a caveat ("No UNC Health hospital is in the Charlotte metro, so that region has no bar").
 - Where a title states a finding, it is only as strong as the data: the scatter says "5-star hospitals average more Medicare stays, but volume varies widely at every rating", not "higher quality means more volume".
 
-### Slicers (filters)
-- Three dropdown slicers, Region, Hospital type and Condition (DRG), in the same spot at the top right of both pages. The viewer always knows where the filters are, and the title keeps the top-left spot, where people look first.
+### Slicers vs. filters
+- **The difference:** a slicer is a control *on the page* that the viewer uses. A filter lives in the *Filters pane* and is mostly set by me, the report author. In SQL terms both add a `WHERE`; the difference is who controls it.
+- **What I made slicers:** Region, Hospital type and Condition (DRG), because those are the questions a viewer will want to ask.
+- **What I made filters:** Top 15 hospitals and Top 10 conditions. Those are design choices that keep the charts readable, so they sit on the visual itself. ([Microsoft Learn: Slicers vs. Filters pane](https://learn.microsoft.com/power-bi/visuals/power-bi-visualization-slicers#slicers-vs-filters-pane))
+- Both work together: pick Triangle in the slicer and the Top 15 becomes the top 15 *in the Triangle*.
+- Placement: the three slicers sit at the top right of both pages. The viewer always knows where the filters are, and the title keeps the top-left spot, where people look first.
 - Dropdowns instead of lists: they take little space and work for long lists (354 DRGs). The DRG dropdown has a search box.
 - Each page's slicers filter only that page (not synced yet), so I can show page 1 for all of NC and page 2 for one region.
 
@@ -238,11 +302,12 @@ Ingest → Store → Transform → Serve
 - **One highlight color:** UNC Health in blue, every other hospital in gray. The viewer's eye goes straight to UNC Health, which is the point of the report. Blue also nods to UNC's Carolina blue.
 - **Blue means UNC Health, and only that.** The star-rating bar uses shades of green instead, light to dark for 1 to 5 stars, because star ratings are ordered and a single-hue scale shows order. Unrated hospitals are light gray.
 - The condition table's shading runs from white to light blue (higher UNC Health share = darker).
-- No red/green pairs, so the report works for color-blind viewers.
+- **Accessibility, honestly:** I avoided red/green, and the blue is clearly darker than the gray, so the groups still differ in brightness and not only in color. But it isn't perfect: Microsoft lists blue with gray among the pairs some color-blind viewers struggle with, and the white labels on the gray bars are low contrast. Next version: dark labels on the gray bars. ([Accessibility](https://learn.microsoft.com/power-bi/create-reports/desktop-accessibility-creating-reports#themes-contrast-and-colorblind-friendly-colors))
 
 ### Theme and template
 - **Theme:** Fluent 2, Power BI's default base theme for new reports. It gives a 1920×1080 canvas, a gray background, rounded corners, consistent fonts and subtitles on every visual. I kept the default rather than a custom theme so all formatting is consistent and easy to explain. ([Microsoft Learn: Visual defaults, Fluent 2](https://learn.microsoft.com/power-bi/create-reports/power-bi-reports-visual-defaults#fluent-2))
-- **Template:** a page background image ("Crystal Mint") that I added to both pages: a soft gradient from white in the middle to light blue and mint at the edges. It scales to the page (**Fit** on page 1, **Fill** on page 2) and exports to PDF without distortion. Calm blue/mint suits healthcare and doesn't compete with the UNC Health blue in the charts. _Source of the template: ___ (fill in where I got it)._
+- **Template:** a page background image ("Crystal Mint") that I added to both pages: a soft gradient from white in the middle to light blue and mint at the edges. It scales to the page (**Fit** on page 1, **Fill** on page 2) and exports to PDF without distortion. Calm blue/mint suits healthcare and doesn't compete with the UNC Health blue in the charts. **Source:** Bas from How to Power BI. I didn't design the background myself; the layout, visuals and colors on top of it are this project's.
+- **Why use a template at all?** It gives the report a polished, consistent look fast, and it's normal practice: many companies have a standard report template. It changes how the report looks, not what it says.
 - A theme and a template are different: the theme controls how every visual looks (fonts, colors, padding); the background is just a picture behind the visuals.
 
 ### Sharing the report
