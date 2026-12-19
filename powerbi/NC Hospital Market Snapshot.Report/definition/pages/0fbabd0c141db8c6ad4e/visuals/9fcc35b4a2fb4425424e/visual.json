@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "9fcc35b4a2fb4425424e",
   "position": {
     "x": 24,
     "y": 14,
-    "width": 1150,
-    "height": 84,
     "z": 1000,
+    "height": 84,
+    "width": 1150,
     "tabOrder": 1000
   },
   "visual": {
@@ -22,12 +22,11 @@
                     "value": "Does volume line up with quality, and how do UNC Health hospitals compare?",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "26px",
+                      "fontSize": "19.5pt",
                       "color": "#252423"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               },
               {
                 "textRuns": [
@@ -35,12 +34,11 @@
                     "value": "Each hospital: CMS overall star rating (1 to 5) against Medicare inpatient discharges. UNC Health is shown in blue.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "14px",
-                      "color": "#605E5C"
+                      "fontSize": "11pt",
+                      "color": "#605e5c"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               }
             ]
           }

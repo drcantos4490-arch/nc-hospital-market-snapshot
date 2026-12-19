@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "ea52e72cc2e91f11b795",
   "position": {
     "x": 1040,
     "y": 541,
-    "z": 7,
+    "z": 7000,
     "height": 471,
     "width": 856,
-    "tabOrder": 7
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "tableEx",
@@ -486,8 +486,37 @@
               }
             }
           ]
+        }
+      },
+      {
+        "name": "565f6c929819e98dc93d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Total Discharges"
+          }
         },
-        "howCreated": "User"
+        "type": "Advanced",
+        "isHiddenInViewMode": true
+      },
+      {
+        "name": "a585be3a823e7b122b60",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "UNC Health Share"
+          }
+        },
+        "type": "Advanced",
+        "isHiddenInViewMode": true
       }
     ]
   }

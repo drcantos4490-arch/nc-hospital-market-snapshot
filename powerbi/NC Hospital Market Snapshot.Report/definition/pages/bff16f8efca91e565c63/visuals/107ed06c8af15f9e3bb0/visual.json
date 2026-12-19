@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "107ed06c8af15f9e3bb0",
   "position": {
     "x": 24,
     "y": 112,
-    "z": 4,
+    "z": 4000,
     "height": 97,
     "width": 1872,
-    "tabOrder": 4
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -55,8 +55,8 @@
                 }
               },
               "queryRef": "Inpatient DRG.Hospital Count",
-              "nativeQueryRef": "Hospital Count",
-              "displayName": "Hospitals with data"
+              "nativeQueryRef": "Hospitals with inpatient data",
+              "displayName": "Hospitals with inpatient data"
             },
             {
               "field": {
@@ -237,5 +237,65 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "27e9c84399d0c2b9e674",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Total Discharges"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "eb9c77be03b4e29000d3",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Total Medicare Payment"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "afbf450f1bcc9d95ea05",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "Hospital Count"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "d2e7391c5740de2d5e74",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Inpatient DRG"
+              }
+            },
+            "Property": "UNC Health Share"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

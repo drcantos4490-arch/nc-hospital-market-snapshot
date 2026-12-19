@@ -2,7 +2,7 @@
 
 **Goal:** In 1–2 days, build an end-to-end pipeline that ends in a Power BI report on North Carolina hospitals, using an AI agent as a teammate. Then be able to walk an interviewer through how it works and how I built it.
 
-**Deliverables:** a public GitHub repo · a Power BI report (`.pbip`) · `docs/INTERVIEW_GUIDE.md` · a 5-minute demo
+**Deliverables:** a public GitHub repo · a Power BI report (`.pbip`) · `private/INTERVIEW_GUIDE.md` · a 5-minute demo
 
 ---
 
@@ -140,7 +140,7 @@ plan ──► I approve ──► implement on a branch ──► (review, only
 
 ---
 
-## Interview guide template (`docs/INTERVIEW_GUIDE.md`)
+## Interview guide template (`private/INTERVIEW_GUIDE.md`)
 
 ```markdown
 # Interview Guide: NC Hospital Market Snapshot

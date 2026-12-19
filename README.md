@@ -27,7 +27,17 @@ Two pages, each answering half of the question. Three dropdown filters (Region, 
 | **Market overview** | Who has the volume, and where does UNC Health fit? | Headline numbers · 15 largest hospitals (UNC Health highlighted) · UNC Health share by region · 10 most common conditions with UNC Health's share of each |
 | **Hospital comparison** | Does volume line up with quality, and how do UNC Health hospitals compare? | Star rating vs. discharges (one dot per hospital) · Star-rating mix of UNC Health vs. everyone else · Every hospital side by side |
 
-Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. The reasoning behind each visual is in the [interview guide](docs/INTERVIEW_GUIDE.md#report-design-choices).
+**[Download the report as a PDF](docs/NC_Hospital_Market_Snapshot.pdf)**
+
+**Market overview**
+
+![Market overview page: headline numbers, the 15 largest hospitals, UNC Health share by region, and the 10 most common conditions](docs/images/market-overview.png)
+
+**Hospital comparison**
+
+![Hospital comparison page: star rating vs. discharges, star-rating mix by group, and a table of every hospital](docs/images/hospital-comparison.png)
+
+Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. Page background: "Crystal Mint" by Bas from How to Power BI.
 
 ## How it works
 
@@ -137,7 +147,6 @@ sql/checks/          data quality checks
 seeds/               hand-built CSVs (UNC Health hospitals, county regions)
 powerbi/             Power BI Project: semantic model (TMDL) and report (PBIR)
 docs/plans/          one plan per phase, written before any code
-docs/INTERVIEW_GUIDE.md   decisions, design choices and concepts, phase by phase
 run_pipeline.py      one command runs everything
 ```
 
@@ -147,10 +156,10 @@ I built this as a portfolio project for healthcare strategy analytics, working w
 
 - **Plan first:** each phase started with a written plan in [`docs/plans/`](docs/plans/) that I reviewed and approved before any code.
 - **One branch and pull request per phase,** reviewed and merged by me.
-- **My part:** choosing the question and the story, the business definitions (which hospitals count as UNC Health, how regions are drawn), researching UNC Health membership, building the seed files, and every design decision. I'm rebuilding the report pages by hand in Power BI Desktop.
+- **My part:** choosing the question and the story, the business definitions (which hospitals count as UNC Health, how regions are drawn), researching UNC Health membership, building the seed files, and every design decision. The agent built a first version of the report pages; I reworked them in Power BI Desktop to produce the final ones.
 - **The agent's part:** writing most of the Python and SQL, testing the checks, building the first version of the semantic model and report pages, and checking Power BI facts against Microsoft's documentation.
 
-The [interview guide](docs/INTERVIEW_GUIDE.md) records, phase by phase, what was built, why, and who did what.
+The plans in [`docs/plans/`](docs/plans/) record, phase by phase, what was built and why.
 
 ---
 

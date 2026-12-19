@@ -98,20 +98,17 @@ All on the **Inpatient DRG** table. `DIVIDE` instead of `/` so a zero denominato
 - Publishing to the Power BI service / Fabric.
 - Row-level security, date tables, calculation groups.
 
-## Status (2026-12-06)
+## Status (2026-12-19): complete
 **Done**
 - Model: 3 tables, 2 relationships, 7 measures, `MartsFolder` parameter, friendly names, hidden raw columns. Every measure matches DuckDB.
 - SQL fixes: Duke Health Raleigh region, unique WakeMed names (with a check).
 - Report: at David's request, Claude built a first version of both pages (**Market overview**, **Hospital comparison**) and reviewed them with screenshots in Desktop.
 - Interview guide: Phase 4 notes, report design choices, screen-share walkthrough, sharing options, model concepts. README written for interviewers.
 
-**In progress**
-- David is rebuilding both pages by hand to learn Power BI (`Page 1` with the Crystal Mint background; `Page 2` is empty).
+- Final pages: David practiced rebuilding the visuals by hand and finished both pages with the Crystal Mint background. Extra draft and practice pages are deleted. Committed on `phase-5-wrap-up`.
+- Screenshots of the final pages are in the README.
 
-**Next steps**
-- Finish the hand-built pages on a new branch from `main`, then delete or keep Claude's draft pages.
-- Add screenshots of the final pages to the README.
-- Fill in the template's source in the interview guide.
+- Template source (Bas, How to Power BI) credited in the interview guide and README.
 
 **Open questions**
 - Sync the slicers across pages, or keep them page by page?
