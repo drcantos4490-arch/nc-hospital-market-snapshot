@@ -27,6 +27,8 @@ Two pages, each answering half of the question. Three dropdown filters (Region, 
 | **Market overview** | Who has the volume, and where does UNC Health fit? | Headline numbers · 15 largest hospitals (UNC Health highlighted) · UNC Health share by region · 10 most common conditions with UNC Health's share of each |
 | **Hospital comparison** | Does volume line up with quality, and how do UNC Health hospitals compare? | Star rating vs. discharges (one dot per hospital) · Star-rating mix of UNC Health vs. everyone else · Every hospital side by side |
 
+**[Download the report as a PDF](docs/NC_Hospital_Market_Snapshot.pdf)**
+
 **Market overview**
 
 ![Market overview page: headline numbers, the 15 largest hospitals, UNC Health share by region, and the 10 most common conditions](docs/images/market-overview.png)

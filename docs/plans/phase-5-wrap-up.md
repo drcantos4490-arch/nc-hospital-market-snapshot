@@ -16,7 +16,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 | 1 | README | Done, with screenshots of the final pages | Nothing |
 | 2 | Resume | Project section updated (`private/`, Word) | Remove the two yellow highlights, final read, export PDF |
 | 3 | Cover letter | Project sentence and finding added (`private/`, Word) | Read aloud, check the "owned by the state" wording, update the date, export PDF |
-| 4 | Report PDF | Both pages final | David exports the PDF |
+| 4 | Report PDF | Done: `docs/NC_Hospital_Market_Snapshot.pdf`, linked from the README | Nothing |
 | 5 | Alignment | Checked once against the fact sheet; final report pages match | Re-check after the last edits |
 | 6 | Interview guide | Phases 1–4, 60-second summary, study sheet and dataset grain written | David rewrites the DRAFT answers and fills in the template source |
 | 7 | Elevator speech | Drafted in the interview guide (full and 30-second versions) | David checks the flagged facts and rewrites it in his own words |
@@ -63,7 +63,7 @@ Finish the project so it can go into an application and an interview. "Done" mea
 - David can give the 60-second summary and the 3-minute walkthrough without notes, and has rewritten every DRAFT answer.
 
 ## What I'll learn
-- Exporting a Power BI report to PDF and what it leaves out (background images, hidden pages).
+- Exporting a Power BI report to PDF and what it leaves out (hidden pages and hover tooltips; the background image did export).
 - Keeping one source of truth for numbers across several documents.
 
 ## Open questions
@@ -73,11 +73,9 @@ Finish the project so it can go into an application and an interview. "Done" mea
 ## Status (2026-12-19)
 **Done**
 - Final report pages committed, and screenshots added to the README (steps 1 and 4).
+- Report exported to PDF by David, checked against the fact sheet (step 3).
 - Cover letter and resume project text, fact sheet, interview guide study sheet and elevator speech drafted (parts of steps 5, 7 and 9).
 
 **Next step**
-- David exports the report to PDF (step 3).
-
-**Then**
 - David: remove the resume highlights, final read of the resume and cover letter, provide the unofficial transcript, rewrite the DRAFT answers.
 - Claude: export the resume and cover letter to PDF, combine the application PDF, final alignment check, Phase 5 interview guide notes, PR.
