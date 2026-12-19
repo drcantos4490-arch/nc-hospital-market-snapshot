@@ -37,7 +37,7 @@ Two pages, each answering half of the question. Three dropdown filters (Region, 
 
 ![Hospital comparison page: star rating vs. discharges, star-rating mix by group, and a table of every hospital](docs/images/hospital-comparison.png)
 
-Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. The reasoning behind each visual is in the [interview guide](docs/INTERVIEW_GUIDE.md#report-design-choices). Page background: "Crystal Mint" by Bas from How to Power BI.
+Design rules: one highlight color (UNC Health in blue, everyone else gray), titles that state the question or the finding, and caveats in a footnote on every page. Page background: "Crystal Mint" by Bas from How to Power BI.
 
 ## How it works
 
@@ -147,7 +147,6 @@ sql/checks/          data quality checks
 seeds/               hand-built CSVs (UNC Health hospitals, county regions)
 powerbi/             Power BI Project: semantic model (TMDL) and report (PBIR)
 docs/plans/          one plan per phase, written before any code
-docs/INTERVIEW_GUIDE.md   decisions, design choices and concepts, phase by phase
 run_pipeline.py      one command runs everything
 ```
 
@@ -160,7 +159,7 @@ I built this as a portfolio project for healthcare strategy analytics, working w
 - **My part:** choosing the question and the story, the business definitions (which hospitals count as UNC Health, how regions are drawn), researching UNC Health membership, building the seed files, and every design decision. The agent built a first version of the report pages; I reworked them in Power BI Desktop to produce the final ones.
 - **The agent's part:** writing most of the Python and SQL, testing the checks, building the first version of the semantic model and report pages, and checking Power BI facts against Microsoft's documentation.
 
-The [interview guide](docs/INTERVIEW_GUIDE.md) records, phase by phase, what was built, why, and who did what.
+The plans in [`docs/plans/`](docs/plans/) record, phase by phase, what was built and why.
 
 ---
 

@@ -71,6 +71,8 @@ Finish the project so it can go into an application and an interview. "Done" mea
 - Add a short project mention to the cover letter's second paragraph, or keep it to one sentence?
 
 ## Status (2026-12-19)
+**Note:** the interview guide moved from `docs/` to `private/INTERVIEW_GUIDE.md`, so it's no longer in the repo. Older plans still mention the old path.
+
 **Done**
 - Final report pages committed, and screenshots added to the README (steps 1 and 4).
 - Report exported to PDF by David, checked against the fact sheet (step 3).

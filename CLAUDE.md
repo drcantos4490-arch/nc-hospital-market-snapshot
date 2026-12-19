@@ -6,7 +6,7 @@
 - I'm new to Git, GitHub, VS Code and agent-based development.
 - This is a portfolio project for a UNC Health Strategy Analytics internship. **I have to be able to explain every part of it in an interview**, so favor clarity over cleverness.
 - My machine: Windows, PowerShell, VS Code, Power BI Desktop. Give PowerShell commands.
-- `private/` (gitignored) holds my resume, cover letter and the job posting. Use them to tailor the interview guide and resume bullets. **Never copy my phone, email or address into any committed file, and never remove `private/` from `.gitignore`.**
+- `private/` (gitignored) holds my resume, cover letter, the job posting and my interview guide. Use them to tailor the interview guide and resume bullets. **Never copy my phone, email or address into any committed file, and never remove `private/` from `.gitignore`.**
 
 ## The project
 **Question:** Which North Carolina hospitals handle the most Medicare inpatient volume, for which conditions (DRGs), and how do they compare on CMS quality ratings? Where do UNC Health hospitals fit?
@@ -36,7 +36,7 @@ private/             gitignored: resume, cover letter, job posting
 data/                gitignored; rebuilt by the pipeline
 powerbi/             .pbip project
 docs/plans/          one plan per phase
-docs/INTERVIEW_GUIDE.md
+private/INTERVIEW_GUIDE.md
 run_pipeline.py      one command runs everything
 ```
 
@@ -52,7 +52,7 @@ run_pipeline.py      one command runs everything
 - **Explain after each phase.** Summarize what we built in plain language, the way you'd explain it to a SQL-strong analyst who is new to Python.
 - **Every SQL file starts with a 2–3 line comment** saying what it does and why. Use CTEs and readable names.
 - If I say "explain", slow down and teach. Otherwise keep moving.
-- **New concept = one-line analogy.** The first time a new term comes up, give a plain-English analogy (everyday or healthcare examples work best). Then add it to the Glossary in `docs/INTERVIEW_GUIDE.md`. Start from the glossary in `docs/PROJECT_PLAN.md`.
+- **New concept = one-line analogy.** The first time a new term comes up, give a plain-English analogy (everyday or healthcare examples work best). Then add it to the Glossary in `private/INTERVIEW_GUIDE.md`. Start from the glossary in `docs/PROJECT_PLAN.md`.
 
 ## Build rules
 - **Keep it simple.** Use the Python standard library, `requests` and `duckdb`. Add pandas only if it's truly needed. No dbt, no orchestration tools, no frameworks.
@@ -63,7 +63,7 @@ run_pipeline.py      one command runs everything
 - **Power BI:** use the `powerbi-authoring` skill and the Power BI MCP for the semantic model (relationships, measures, formatting). **I design the report pages and visuals myself.** Suggest ideas, but only build pages if I ask.
 
 ## Interview guide
-At the end of each phase, add to `docs/INTERVIEW_GUIDE.md` under that phase's heading (the template is in `docs/PROJECT_PLAN.md`):
+At the end of each phase, add to `private/INTERVIEW_GUIDE.md` under that phase's heading (the template is in `docs/PROJECT_PLAN.md`):
 - what we built (1–2 bullets)
 - key decisions and why (1 line each)
 - what I did by hand and what you did. Be honest; don't overstate my part.
